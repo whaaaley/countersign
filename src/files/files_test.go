@@ -1,6 +1,7 @@
 package files
 
 import (
+	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
@@ -127,23 +128,29 @@ func TestReadNeverFollowsASymlink(t *testing.T) {
 	}
 }
 
-func TestReadRefusesAFileReplacedSinceItWasLookedAt(t *testing.T) {
+func TestReadTakesNothingASymlinkLeadsTo(t *testing.T) {
 	root := t.TempDir()
-	write(t, root, "a", "b")
+	write(t, root, "other", "folder/x")
 	folder, err := os.OpenRoot(root)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer folder.Close()
-	info, err := folder.Lstat("a")
+	for link, target := range map[string]string{"a": "other", "b": "folder"} {
+		if err := os.Symlink(target, filepath.Join(root, link)); err != nil {
+			t.Skip(err)
+		}
+	}
+	// As when the link takes the entry's place between the look at it and the open.
+	if data, err := read(folder, "a"); err == nil {
+		t.Errorf("read %q through a symlink", data)
+	}
+	inner, err := folder.OpenRoot("b")
 	if err != nil {
 		t.Fatal(err)
 	}
-	os.Remove(filepath.Join(root, "a"))
-	if err := os.Symlink("b", filepath.Join(root, "a")); err != nil {
-		t.Skip(err)
-	}
-	if data, err := read(folder, "a", info); err == nil {
-		t.Errorf("read %q through a symlink put in the file's place", data)
+	defer inner.Close()
+	if stands(folder, "b", func() (fs.FileInfo, error) { return inner.Stat(".") }, fs.FileMode.IsDir) == nil {
+		t.Error("a folder opened through a symlink stands")
 	}
 }

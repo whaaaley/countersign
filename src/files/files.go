@@ -124,7 +124,7 @@ func ReadList(root string) ([]byte, error) {
 	case !info.Mode().IsRegular():
 		return nil, fmt.Errorf("%s is not a file of its own", List)
 	}
-	return read(top, List, info)
+	return read(top, List)
 }
 
 // walk reads one folder, whose path is empty or ends with /. A symlink is read as itself and never followed.
@@ -153,10 +153,7 @@ func walk(folder *os.Root, prefix string, patterns []Pattern, found map[string]F
 			if err != nil {
 				return err
 			}
-			opened, err := inner.Stat(".")
-			if err == nil && !os.SameFile(info, opened) {
-				err = fmt.Errorf("%s was replaced while it was read", path)
-			}
+			err = stands(folder, name, func() (fs.FileInfo, error) { return inner.Stat(".") }, fs.FileMode.IsDir)
 			if err == nil {
 				err = walk(inner, path+"/", patterns, found)
 			}
@@ -174,7 +171,7 @@ func walk(folder *os.Root, prefix string, patterns []Pattern, found map[string]F
 		case !info.Mode().IsRegular():
 			return fmt.Errorf("%s is neither a file nor a symlink", path)
 		default:
-			data, err := read(folder, name, info)
+			data, err := read(folder, name)
 			if err != nil {
 				return err
 			}
@@ -191,19 +188,32 @@ func reaches(path string, git bool, patterns []Pattern) bool {
 	})
 }
 
-// read reads the very file that was looked at, so one replaced since, as by a symlink, is refused.
-func read(folder *os.Root, name string, info fs.FileInfo) ([]byte, error) {
-	file, err := folder.Open(name)
+// read reads the file of that name in the folder.
+func read(folder *os.Root, name string) ([]byte, error) {
+	file, err := folder.OpenFile(name, openFlags, 0)
 	if err != nil {
 		return nil, err
 	}
 	defer file.Close()
-	opened, err := file.Stat()
-	if err != nil {
+	if err := stands(folder, name, file.Stat, fs.FileMode.IsRegular); err != nil {
 		return nil, err
 	}
-	if !os.SameFile(info, opened) {
-		return nil, fmt.Errorf("%s was replaced while it was read", name)
-	}
 	return io.ReadAll(file)
+}
+
+// stands makes sure that what was opened is the entry itself and of the kind wanted, not what a symlink put in its place leads to.
+// It looks after the open, since an open file keeps its identity, while one deleted since a look before can lend it to another.
+func stands(folder *os.Root, name string, opened func() (fs.FileInfo, error), kind func(fs.FileMode) bool) error {
+	handle, err := opened()
+	if err != nil {
+		return err
+	}
+	entry, err := folder.Lstat(name)
+	if err != nil {
+		return err
+	}
+	if !kind(entry.Mode()) || !os.SameFile(handle, entry) {
+		return fmt.Errorf("%s was replaced while it was read", name)
+	}
+	return nil
 }
