@@ -14,6 +14,7 @@ import (
 func project(t *testing.T, files ...string) func(code int, holds string, args ...string) string {
 	t.Helper()
 	t.Setenv("XDG_STATE_HOME", filepath.Join(t.TempDir(), "state"))
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Chdir(t.TempDir())
 	write(t, "countersign.toml", "version = 1\nfiles = ['rules/**']\n")
 	for _, file := range files {
@@ -246,6 +247,37 @@ func TestAnswersAtOnceAreAllKept(t *testing.T) {
 	}
 	group.Wait()
 	run(0, "", "check")
+}
+
+func TestARequestFollowsEachAnswer(t *testing.T) {
+	run := approved(t, "rules/a")
+	config, folder := os.Getenv("XDG_CONFIG_HOME"), t.TempDir()
+	write(t, filepath.Join(config, "countersign", "config.toml"), "version = 1\nrequests = '"+filepath.ToSlash(folder)+"'\n")
+	filed := func() (found string) {
+		filepath.WalkDir(folder, func(path string, entry os.DirEntry, err error) error {
+			if err == nil && !entry.IsDir() {
+				found += strings.TrimSuffix(entry.Name(), ".toml")
+			}
+			return err
+		})
+		return found
+	}
+	write(t, "rules/a", "looser\n")
+	if waiting := id(t, "rules/a"); filed() != waiting {
+		t.Errorf("%s waits and %q is filed", waiting, filed())
+	}
+	run(0, "", "reject", "--id", filed(), "no")
+	if filed() != "" {
+		t.Errorf("after a reject %q is filed", filed())
+	}
+	// Taking the file off the list, once accepted, leaves nothing to ask.
+	write(t, "countersign.toml", "version = 1\nfiles = []\n")
+	run(0, "", "accept", "--id", id(t, "countersign.toml"))
+	if filed() != "" {
+		t.Errorf("after the list is accepted %q is filed", filed())
+	}
+	write(t, filepath.Join(config, "countersign", "config.toml"), "version = 2\n")
+	run(0, "warning: no request filed for a front end: ", "check")
 }
 
 func TestRefusals(t *testing.T) {

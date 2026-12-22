@@ -128,6 +128,11 @@ FILES
     $XDG_STATE_HOME/countersign/<project>/
         The approved content and a log of each decision, readable by
         the user alone. XDG_STATE_HOME defaults to ~/.local/state.
+
+    $XDG_CONFIG_HOME/countersign/config.toml
+        Optional: version = 1, and requests, a folder where each
+        waiting change is filed for a front end to show and answer.
+        XDG_CONFIG_HOME defaults to ~/.config.
 ```
 
 ## What it does
@@ -140,12 +145,15 @@ FILES
   `accept` and `reject` take nothing but ids.
 - **The list guards itself.**
   A file taken off `countersign.toml` stays guarded until you accept the shorter list.
+- **A front end can ask you.**
+  With a folder named in your own config, each waiting change is filed there for a program to show, and that program answers with `accept --id` or `reject --id`.
+  One that answers by itself, without showing you the change, makes the check worthless.
 - **What a symlink leads to is never read.**
   Countersign guards where the symlink points, and a file replaced by one is a change.
 - **Text cannot mislead.**
   Characters that do not print, such as terminal escapes and those that reorder text, are shown as escapes.
 
-[docs/reference.md](docs/reference.md) covers the patterns, the output, the records and every refusal.
+[docs/reference.md](docs/reference.md) covers the patterns, the output, the requests, the records and every refusal.
 
 ## Project structure
 
@@ -155,10 +163,11 @@ src/
   cli/                        reads the arguments and prints the page, the answers and each refusal
   guard/                      compares the guarded files with the approved ones, and takes each answer
   files/                      reads countersign.toml and the files its patterns match
+  requests/                   files each waiting change for a front end to show and answer
   records/                    keeps the approved content and the log, one process at a time
   diff/                       shows how one text became another
 docs/
-  reference.md                patterns, output, records and every refusal
+  reference.md                patterns, output, requests, records and every refusal
 AGENTS.md, CLAUDE.md          links to this README, for coding agents
 .canon/                       countersign's rules, and those for docs, scripts and workflows
 .hooks/                       the maintainer's Git hooks, which need tools countersign does not ship

@@ -31,13 +31,9 @@ type Records struct {
 
 // Open waits for this process's turn with the project's records and reads them. Close ends the turn.
 func Open(project string) (*Records, error) {
-	base := os.Getenv("XDG_STATE_HOME")
-	if !filepath.IsAbs(base) {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return nil, err
-		}
-		base = filepath.Join(home, ".local", "state")
+	base, err := UserFolder("XDG_STATE_HOME", ".local/state")
+	if err != nil {
+		return nil, err
 	}
 	r := &Records{folder: filepath.Join(base, "countersign", Under(project)), Rejected: map[string]string{}}
 	if err := os.MkdirAll(r.folder, 0o700); err != nil {
@@ -70,6 +66,15 @@ func Open(project string) (*Records, error) {
 func (r *Records) Close() { r.unlock() }
 
 func (r *Records) path() string { return filepath.Join(r.folder, "records.json") }
+
+// UserFolder is the folder the variable names, or the one below the user's home when it names none.
+func UserFolder(variable, below string) (string, error) {
+	if folder := os.Getenv(variable); filepath.IsAbs(folder) {
+		return folder, nil
+	}
+	home, err := os.UserHomeDir()
+	return filepath.Join(home, below), err
+}
 
 // Under is the project's path as folders below another, without a leading / or the colon of a drive.
 func Under(project string) string {

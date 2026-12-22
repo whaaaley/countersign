@@ -103,7 +103,7 @@ func (p *Project) Waiting() []Change {
 		if file, ok := p.current[path]; ok {
 			part.New = &file
 		}
-		if part.Old == nil || part.New == nil || !part.Old.Equal(*part.New) {
+		if (part.Old == nil || part.New == nil || !part.Old.Equal(*part.New)) && p.Guards(path) {
 			parts = append(parts, part)
 		}
 	}

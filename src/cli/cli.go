@@ -8,6 +8,7 @@ import (
 
 	"github.com/whaaaley/countersign/src/files"
 	"github.com/whaaaley/countersign/src/guard"
+	"github.com/whaaaley/countersign/src/requests"
 )
 
 const page = `NAME
@@ -66,13 +67,18 @@ FILES
     $XDG_STATE_HOME/countersign/<project>/
         The approved content and a log of each decision, readable by
         the user alone. XDG_STATE_HOME defaults to ~/.local/state.
+
+    $XDG_CONFIG_HOME/countersign/config.toml
+        Optional: version = 1, and requests, a folder where each
+        waiting change is filed for a front end to show and answer.
+        XDG_CONFIG_HOME defaults to ~/.config.
 `
 
 const usage = "usage: countersign check | diff [<path>] | accept --id <id> [--id <id>]... | reject --id <id> <reason> | --version | help"
 
 func Run(args []string, stdout, stderr io.Writer) int {
 	stop := func(reason, next string) int {
-		fmt.Fprintf(stderr, "countersign: %s\nnext: %s\n", strings.ReplaceAll(reason, "\n", " "), next)
+		fmt.Fprintf(stderr, "countersign: %s\nnext: %s\n", reason, next)
 		return 2
 	}
 	var run func(*guard.Project) error
@@ -120,14 +126,21 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	project, err := guard.Open()
 	if err != nil {
-		return stop(err.Error(), "fix what the line above names, then run countersign again")
+		return stop(oneLine(err), "fix what the line above names, then run countersign again")
 	}
 	defer project.Close()
-	if err := run(project); err != nil {
-		return stop(err.Error(), "run countersign check to see what waits")
+	err = run(project)
+	// A request that cannot be filed changes no answer, since check and diff show the same change.
+	if unfiled := requests.File(project.Root, project.Waiting()); unfiled != nil {
+		fmt.Fprintln(stderr, "warning: no request filed for a front end:", oneLine(unfiled))
+	}
+	if err != nil {
+		return stop(oneLine(err), "run countersign check to see what waits")
 	}
 	return code
 }
+
+func oneLine(err error) string { return strings.ReplaceAll(err.Error(), "\n", " ") }
 
 // ids reads one or more pairs of --id and an id.
 func ids(args []string) (found []string, ok bool) {

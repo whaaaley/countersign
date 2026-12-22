@@ -38,6 +38,30 @@ Past 1,000 changed lines in one file, the part that differs is shown as wholly r
 
 In a project never approved, one change named `countersign.toml` holds the list and every file on it.
 
+## Requests
+
+Set a folder in `$XDG_CONFIG_HOME/countersign/config.toml`, or `~/.config/countersign/config.toml` when that variable is unset or not absolute:
+
+```toml
+version = 1
+requests = "~/requests"
+```
+
+`requests` starts with `/` or `~/`, and is optional, as the file is.
+Each command then makes `<requests>/<project>/countersign/` hold one file, `<id>.toml`, for each change that waits on an answer, where `<project>` is the project's path without its first `/`.
+A change that was accepted, rejected, put back or replaced by a newer one has none.
+
+| key | holds |
+|---|---|
+| `tool` | `countersign` |
+| `project` | the project's path, with every symlink resolved |
+| `kind` | `changed`, or `unapproved` for a project never approved |
+| `title` | the file, and that it changed |
+| `detail` | the lines gained and lost, then what `diff` shows |
+
+A front end answers in the project's folder, with `countersign accept --id <id>` or `countersign reject --id <id> <reason>`.
+When a request cannot be filed, or `config.toml` cannot be read, countersign says so in a `warning:` line on stderr, and its exit code stays what it would have been.
+
 ## Records
 
 They sit in `$XDG_STATE_HOME/countersign/<project>/`, or below `~/.local/state` when `XDG_STATE_HOME` is unset or not absolute, where `<project>` is the project's path with every symlink resolved.
