@@ -120,7 +120,7 @@ func TestReadNeverFollowsASymlink(t *testing.T) {
 	if got, want := slices.Sorted(maps.Keys(found)), []string{List, "gone", "link", "scripts"}; !slices.Equal(got, want) {
 		t.Fatalf("read %v, want %v", got, want)
 	}
-	if f := found["link"]; !f.Link || string(f.Data) != filepath.Join(outside, "check") {
+	if f := found["link"]; !f.Link || string(f.Data) != filepath.ToSlash(filepath.Join(outside, "check")) {
 		t.Errorf("link reads as %v %q", f.Link, f.Data)
 	}
 	if (File{Link: true, Data: []byte("x")}).Equal(File{Data: []byte("x")}) {
