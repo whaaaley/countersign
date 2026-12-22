@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Runs one of countersign's checks, named by the first argument.
+lint() {
+  # An assignment keeps gofmt's exit status, so a formatter error stops the script here.
+  unformatted=$(gofmt -l .)
+  [ -z "$unformatted" ] || { echo "$unformatted"; exit 1; }
+  # Vet type-checks each system's files and tests, so a fault on one system fails lint on any machine.
+  # amd64 is fixed because Go has no build of some systems for every machine's own architecture, such as macOS on 386.
+  for os in linux darwin windows; do GOOS=$os GOARCH=amd64 go vet ./...; done
+  # The size chart shows the count the tracked files hold now.
+  scripts/loc.sh --check
+}
+
+test() {
+  go test ./...
+}
+
+decisions() {
+  canon check
+}
+
+github() {
+  # The repository's own GitHub page: a description of 115 to 140 characters, a website, at least 5 topics with go among them, and the README's three badges.
+  # The website comes last, so an empty one leaves the other fields where read expects them.
+  read -r length topics go repo website < <(gh repo view --json description,homepageUrl,nameWithOwner,repositoryTopics --jq '"\(.description // "" | length) \([.repositoryTopics[]?.name] | length) \([.repositoryTopics[]?.name] | index("go") != null) \(.nameWithOwner) \(.homepageUrl // "")"')
+  found=0
+  (( length >= 115 && length <= 140 )) || { echo "github: the description is $length characters, not 115 to 140"; found=1; }
+  [ -n "$website" ] || { echo "github: the repository names no website"; found=1; }
+  (( topics >= 5 )) || { echo "github: the repository has $topics topics, not 5 or more"; found=1; }
+  [ "$go" = true ] || { echo "github: the topics leave out go"; found=1; }
+  # The badges stand in the HTML block every README opens with, as these lines, spaces around each aside: an HTML block renders its lines whatever their indent.
+  # It counts only in the README's header, the text before its first section or code fence, outside comments.
+  header=$(awk '{ comment = hidden || /<!--/; rest = $0; if (sub(/.*-->/, "", rest)) hidden = 0; if (rest ~ /<!--/) hidden = 1 } comment { next } /^## |^ ? ? ?(```|~~~)/ { exit } { sub(/[ \t]+$/, "") } /^ ? ? ?<p align="center">$/ { html = 1 } html { sub(/^[ \t]+/, ""); print; html = $0 != "</p>"; next } { print }' README.md)
+  block="<p align=\"center\">
+<a href=\"https://github.com/$repo/actions/workflows/release.yaml\"><img src=\"https://github.com/$repo/actions/workflows/release.yaml/badge.svg\" alt=\"Release\"></a>
+<a href=\"https://pkg.go.dev/github.com/$repo\"><img src=\"https://pkg.go.dev/badge/github.com/$repo.svg\" alt=\"Go Reference\"></a>
+<a href=\"LICENSE\"><img src=\"https://img.shields.io/badge/license-MIT-blue\" alt=\"License: MIT\"></a>
+</p>"
+  [[ $'\n'$header$'\n' == *$'\n'"$block"$'\n'* ]] || { echo "github: the README's header lacks the Release, Go Reference and License badge block"; found=1; }
+  return $found
+}
+
+declare -F "${1:-}" >/dev/null || { echo "usage: scripts/check lint|test|decisions|github" >&2; exit 2; }
+"$@"

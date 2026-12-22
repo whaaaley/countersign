@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# A release runs to its end, since one cut short could leave a tag with no release.
+# Every later push waits its turn, since a run replaced while it waits would leave its commit messages unchecked.
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency documents queue.
+concurrency:
+  group: release
+  cancel-in-progress: false
+  queue: max
+
+permissions:
+  contents: read
+
+jobs:
+  # The checks live in check.yaml so a pull request runs them too; the release waits on that one job.
+  check:
+    uses: ./.github/workflows/check.yaml
+
+  release:
+    name: Create Release
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Create release
+        id: create
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(go run github.com/whaaaley/cadence@v0.2.15 release)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+    outputs:
+      tag: ${{ steps.create.outputs.tag }}

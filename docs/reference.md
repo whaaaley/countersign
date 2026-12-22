@@ -1,0 +1,65 @@
+# countersign reference
+
+[Back to the README](../README.md)
+
+## countersign.toml
+
+```toml
+version = 1
+files = ["scripts/check", ".github/workflows/**"]
+```
+
+Both keys are required, and any other is refused.
+Each entry in `files` is a path from the project's root, written with `/`:
+
+- `*` matches any characters within one name, and `?` one of them.
+- `**` as a whole segment matches any number of folders, and at the end every file below.
+- Every other character matches itself.
+
+An entry that is empty, starts with `/` or `!`, ends with `/`, or holds a `.` or `..` segment is refused.
+A folder named `.git` is searched only when the entry names it, as `.git/hooks/*` does.
+Permissions are not compared, only content.
+Do not list a file that holds secrets, since its content is copied into the records and shown by `diff`.
+
+## Output
+
+`check` prints one line for each waiting change, sorted by path:
+
+```
+<path> <id> +<lines gained> -<lines lost>
+```
+
+A path with a space or a character that does not print is quoted.
+When the user rejected that very change, the line after it is `  rejected: <reason>`.
+A `hint:` line names each pattern that matches no file, and another says how many changes wait.
+
+`diff` prints the same line, then for each file of the change `<path>: ` and what became of it, and the changed lines with three around them.
+Past 1,000 changed lines in one file, the part that differs is shown as wholly replaced.
+
+In a project never approved, one change named `countersign.toml` holds the list and every file on it.
+
+## Records
+
+They sit in `$XDG_STATE_HOME/countersign/<project>/`, or below `~/.local/state` when `XDG_STATE_HOME` is unset or not absolute, where `<project>` is the project's path with every symlink resolved.
+Only the user can read them:
+
+- `records.json`: the approved content of each file, and the reason for each reject;
+- `log`: one line for each decision, `<time> accepted <path> <id>` or `<time> rejected <path> <id> <reason>`;
+- `lock`: held while a command runs, so two at once never lose an answer.
+
+A decision is logged before the records change, and the records are replaced in one step.
+A crash can therefore leave a change waiting that the log calls accepted, and never the reverse.
+On systems where Go offers no file lock, such as Solaris, run one command at a time.
+
+## Exit codes and refusals
+
+Countersign exits 0 when it did what was asked, and `check` exits 1 when a change waits.
+It exits 2, changing nothing and saying why on stderr, when:
+
+- the arguments are wrong, or a reject has no reason;
+- the current folder has no `countersign.toml`, or a symlink or folder of that name;
+- `countersign.toml` is not valid TOML, has a `version` other than 1, no `files`, an unknown key or an entry refused above;
+- an id given to `accept` or `reject` names no waiting change, in which case no other id of the command is approved either;
+- `diff` is given a path the list does not guard;
+- a guarded path is neither a file nor a symlink, such as a named pipe, or cannot be read;
+- the records cannot be read or written.

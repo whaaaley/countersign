@@ -1,0 +1,64 @@
+[files]
+[files.".github/workflows/check.yaml"]
+
+[[files.".github/workflows/check.yaml".4e64aefcf509]]
+why = "The comment names the project whose tests run on three systems."
+verdict = "project"
+behavior = "countersign's own name in its workflow"
+[files."docs/benchmarks.md"]
+
+[[files."docs/benchmarks.md".file]]
+why = "countersign has no Go benchmarks: a run reads a few small files and exits."
+verdict = "project"
+behavior = "countersign documents no benchmark run"
+[files."docs/performance.md"]
+
+[[files."docs/performance.md".file]]
+why = "countersign has no technique for speed to explain: a run reads a few small files and exits."
+verdict = "project"
+behavior = "countersign documents no performance work"
+[files."docs/reference.md"]
+
+[[files."docs/reference.md".7e859f872314]]
+why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
+verdict = "project"
+behavior = "countersign's docs describe countersign"
+
+[[files."docs/reference.md".a458c42310ec]]
+why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
+verdict = "project"
+behavior = "countersign's docs describe countersign"
+
+[[files."docs/reference.md".d1374e825e12]]
+why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
+verdict = "project"
+behavior = "countersign's docs describe countersign"
+
+[[files."docs/reference.md".e540ea5d9b0f]]
+why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
+verdict = "project"
+behavior = "countersign's docs describe countersign"
+[files."scripts/bench"]
+
+[[files."scripts/bench".file]]
+why = "countersign's comparison with other tools is not measured yet."
+verdict = "project"
+behavior = "countersign shows no time or memory chart yet"
+[files."scripts/check"]
+
+[[files."scripts/check".0ce9b9639fb6]]
+why = "The comment names the project the checks belong to."
+verdict = "project"
+behavior = "countersign's own name in its script"
+[files."scripts/compared"]
+
+[[files."scripts/compared".file]]
+why = "countersign's comparison table is not written yet."
+verdict = "project"
+behavior = "countersign's README compares it with no tool yet"
+[files."scripts/loc.sh"]
+
+[[files."scripts/loc.sh".8da040017690]]
+why = "Each project's size chart compares it with the tools closest to it."
+verdict = "project"
+behavior = "countersign's chart shows other tools than via's"

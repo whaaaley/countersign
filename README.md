@@ -1,0 +1,217 @@
+<h1 align="center">countersign</h1>
+
+<p align="center">
+  <a href="https://github.com/whaaaley/countersign/actions/workflows/release.yaml"><img src="https://github.com/whaaaley/countersign/actions/workflows/release.yaml/badge.svg" alt="Release"></a>
+  <a href="https://pkg.go.dev/github.com/whaaaley/countersign"><img src="https://pkg.go.dev/badge/github.com/whaaaley/countersign.svg" alt="Go Reference"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+</p>
+
+Countersign is a command-line tool that remembers the last version of a file you approved, and fails its check when the file no longer matches.
+You see what changed, and accept or reject it.
+Install it with `go install github.com/whaaaley/countersign@latest`; [Install](#install) lists what it needs.
+
+It is for the files that hold a coding agent to its work, such as a check script, lint rules or CI workflows.
+An agent can pass any of those checks by loosening the file behind it, and only a careful reader of the diff would notice.
+
+```sh
+countersign check
+# scripts/check a5f07ccc03ff8622 +1 -1
+# hint: 1 change waits
+# next: put the file back, or ask the user to read countersign diff and accept or reject each id
+```
+
+**What it cannot do.** An agent that runs under your account can do whatever you can: edit countersign's records, run `countersign accept`, or take the check out of a script.
+Countersign makes a loosened rule visible, and blocks wherever its check runs.
+It stops an agent that edits a rule to get past a check, by mistake or as a shortcut, and not one that sets out to defeat it.
+Nor can it tell whether you read a change before you accepted it.
+
+## Background
+
+Rules for an agent live in files the agent can edit.
+Version control shows each edit, but only to someone who looks, and one line dropped from a check script is easy to miss in a long day of commits.
+
+Sealing or signing those files does not help, since a key the agent can read proves nothing about who used it.
+Countersign signs nothing.
+It keeps the approved text outside the project, compares, and asks.
+
+## Install
+
+1. Install countersign with the Go version listed in [go.mod](go.mod), or later:
+
+   ```sh
+   go install github.com/whaaaley/countersign@latest
+   ```
+
+2. `go install` puts `countersign` in Go's bin folder, usually `~/go/bin`, which needs to be on your `PATH`.
+   To check, run `countersign --version`.
+
+3. If your agent's harness can deny commands, deny it `countersign accept` and `countersign reject`, which are yours alone.
+
+## A first run
+
+1. List the files to guard in `countersign.toml`, in the project's root:
+
+   ```toml
+   version = 1
+   files = ["scripts/check", ".github/workflows/**"]
+   ```
+
+2. Run `countersign diff` and read it.
+   Nothing is approved on first sight, so the whole list waits as one change under one id.
+
+3. Approve what you read, with the id `diff` printed: `countersign accept --id <id>`.
+
+4. Run `countersign check` where work leaves your machine, such as before a push or a release.
+   One answer to a file then covers every edit made to it since the last one.
+
+List files that seldom change.
+A file that waits several times a day teaches you to accept without reading, and then nothing is guarded.
+
+## Usage
+
+`countersign help` prints this page, and `countersign --help` prints the same.
+
+```
+NAME
+    countersign - hold files to the version the user approved
+
+SYNOPSIS
+    countersign check
+    countersign diff [<path>]
+    countersign accept --id <id> [--id <id>]...
+    countersign reject --id <id> <reason>
+    countersign --version
+    countersign help
+
+DESCRIPTION
+    Countersign compares the files countersign.toml lists in the
+    current folder with the content the user approved. A changed,
+    added or deleted file waits until the user accepts or rejects
+    it, or until it is put back. countersign.toml guards itself.
+    It makes a change visible and fails its check. It cannot stop
+    an agent that runs as the user from approving its own change.
+
+COMMANDS
+    check
+        Print each waiting change as <path> <id> +<lines gained>
+        -<lines lost>, with a reject's reason below it.
+
+    diff [<path>]
+        Show each waiting change, or the one of <path>, against the
+        approved version.
+
+    accept --id <id> [--id <id>]...
+        Approve the content each id names, all of them or none. An id
+        whose file changed since is refused. For the user alone.
+
+    reject --id <id> <reason>
+        Keep the change waiting and show the reason at each check.
+        For the user alone.
+
+    --version, -v
+        Print the version countersign was built at, such as v0.1.0,
+        or (devel) for a build outside a release.
+
+    help, --help
+        Print this page.
+
+EXIT STATUS
+    0    check: every file is as approved; the rest: it was done
+    1    check: a change waits
+    2    countersign could not do it, for the reason on stderr
+
+FILES
+    ./countersign.toml
+        version = 1, and files, a list of paths to guard, where *
+        and ? match within one folder and ** matches any number.
+
+    $XDG_STATE_HOME/countersign/<project>/
+        The approved content and a log of each decision, readable by
+        the user alone. XDG_STATE_HOME defaults to ~/.local/state.
+```
+
+## What it does
+
+- **A changed, added or deleted file waits.**
+  An added file is one that newly matches a pattern.
+  Putting a file back clears it, with nothing to answer.
+- **An id names exact content.**
+  It is worked out from the path and the approved and current content, so if the file changes after you read it, its id is refused and nothing is approved.
+  `accept` and `reject` take nothing but ids.
+- **The list guards itself.**
+  A file taken off `countersign.toml` stays guarded until you accept the shorter list.
+- **A symlink is never followed.**
+  Countersign guards where it points, and a file replaced by a symlink is a change.
+- **Text cannot mislead.**
+  Characters that do not print, such as terminal escapes and those that reorder text, are shown as escapes.
+
+[docs/reference.md](docs/reference.md) covers the patterns, the output, the records and every refusal.
+
+## Project structure
+
+```
+main.go                       entry point, passes arguments to cli.Run
+src/
+  cli/                        reads the arguments and prints the page, the answers and each refusal
+  guard/                      compares the guarded files with the approved ones, and takes each answer
+  files/                      reads countersign.toml and the files its patterns match
+  records/                    keeps the approved content and the log, one process at a time
+  diff/                       shows how one text became another
+docs/
+  reference.md                patterns, output, records and every refusal
+AGENTS.md, CLAUDE.md          links to this README, for coding agents
+.canon/                       countersign's rules, and those for docs, scripts and workflows
+.hooks/                       the maintainer's Git hooks, which need tools countersign does not ship
+.parity/                      which files countersign keeps in step with its sibling projects, and why each remaining difference stays
+.gitattributes                checks every text file out with LF line endings, on every platform
+results-size.svg              the lines-of-code chart, drawn by scripts/loc.sh
+scripts/
+  check                       runs the lint, test, rule and github checks
+  loc.sh                      draws results-size.svg
+.github/
+  workflows/                  runs the checks, and releases main once they pass
+```
+
+[canon](https://github.com/whaaaley/canon) is a separate tool that tests the rules in `.canon/` against the files; `scripts/check decisions` runs it.
+
+## Testing instructions
+
+Run each check from the repository's root:
+
+- `scripts/check lint` checks formatting with `gofmt` and runs `go vet ./...` for Linux, macOS and Windows.
+  It also fails when `results-size.svg` shows a different line count from the tracked files; run `scripts/loc.sh` to draw it again.
+- `scripts/check test` runs `go test ./...`, whose tests build their projects and records in temporary folders.
+- `scripts/check decisions` runs `canon check` on the rules in `.canon/`.
+- `scripts/check github` checks the GitHub page with `gh`: a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
+
+## Releases
+
+Each push to `main` runs `.github/workflows/release.yaml`, which releases countersign with [cadence](https://github.com/whaaaley/cadence), at the version the workflow pins, once the checks pass.
+cadence numbers the release from the Conventional Commits since the newest one: before 1.0.0 a `feat` or a breaking change raises the minor version, and anything else the patch.
+
+## Code style
+
+Countersign is written in Go with one dependency, `github.com/pelletier/go-toml/v2`, which decodes `countersign.toml`.
+The code is formatted by `gofmt` and checked by `go vet`, which `scripts/check lint` runs.
+
+## Unsupported
+
+These features were proposed and decided against:
+
+- **Signing, keys and codes.** A secret in a file the agent can read proves nothing about who used it.
+- **Running in CI.** The approved content lives on your machine, so CI has nothing to compare with, and a pull request already shows each change to its reviewer.
+- **Approving a path rather than an id.** It would approve whatever is on disk at that moment, read or not.
+- **Guarding part of a file, or letting some edits through.** Countersign would have to understand each format, and whole files work for all of them.
+- **Watching files, or blocking a write as it happens.** The check runs where you put it, and stopping a write is the harness's job.
+
+## Common issues
+
+**`countersign check` says the project was never approved, after a move or a fresh clone.** The records belong to a folder, so a moved or second copy starts with nothing approved.
+Read `countersign diff` and accept the list there.
+
+**`countersign: no change waits under id <id>`.** The change was answered already, or the file changed after its id was printed.
+Run `countersign diff` again and read what stands now.
+
+## License
+
+Countersign is released under the [MIT license](LICENSE), copyright 2026 Dustin Dowell.
