@@ -73,7 +73,7 @@ Only the user can read them:
 - `lock`: held while a command runs, so two at once never lose an answer.
 
 An answer replaces the records in one step, and the log gains its lines right after.
-When a crash comes between the two, the next command finishes the log.
+When a crash or a failed write comes between the two, the answer stands, and the next command finishes the log or refuses while it cannot.
 On systems where Go offers no file lock, such as Solaris, countersign refuses to run.
 
 ## Exit codes and refusals

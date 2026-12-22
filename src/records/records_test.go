@@ -89,3 +89,25 @@ func TestAFailedSaveLogsNothing(t *testing.T) {
 		t.Fatal("logged a decision the records lack")
 	}
 }
+
+func TestALogThatCannotBeWrittenUndoesNoAnswer(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	project := filepath.Join(t.TempDir(), "p")
+	r := open(t, project)
+	log := r.logPath()
+	if err := os.Mkdir(log, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	save(t, r, "answer")
+	if _, err := Open(project); err == nil {
+		t.Fatal("opened records whose log cannot be finished")
+	}
+	if err := os.Remove(log); err != nil {
+		t.Fatal(err)
+	}
+	r = open(t, project)
+	defer r.Close()
+	if data, err := os.ReadFile(log); err != nil || string(r.Approved["a"].Data) != "answer" || !strings.Contains(string(data), "answer") {
+		t.Errorf("the records hold %q and the log %q, %v", r.Approved["a"].Data, data, err)
+	}
+}

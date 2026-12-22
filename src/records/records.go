@@ -104,7 +104,9 @@ func (r *Records) Save(now time.Time, decisions []string) error {
 	if err := Replace(r.path(), data); err != nil {
 		return err
 	}
-	return r.log()
+	// The answer is saved, whatever becomes of the log. The next Open finishes the log, or refuses while it cannot.
+	r.log()
+	return nil
 }
 
 func (r *Records) logPath() string { return filepath.Join(r.Folder, "log") }
