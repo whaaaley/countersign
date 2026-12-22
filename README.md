@@ -155,6 +155,23 @@ FILES
 
 [docs/reference.md](docs/reference.md) covers the patterns, the output, the requests, the records and every refusal.
 
+## Compared with other tools
+
+`git diff` and `sha256sum --check` can also tell that a file changed.
+The table compares them on the same file, and `scripts/compared` tries its rows on all three tools:
+
+| | countersign | `git diff` | `sha256sum --check` |
+|---|---|---|---|
+| Compares a file with | the content you approved | the content Git last staged or committed | a sum you saved |
+| Fails on a changed file | yes | with `--exit-code` | yes |
+| Shows the lines that changed | yes | yes | no |
+| Still fails once the change is committed | yes | no | yes |
+| Fails on a file added beside the others | yes | no | no |
+| Refuses an approval when the file changed after you read it | yes | has no approval | has no approval |
+| Works in a fresh clone | no, you approve it again | yes | yes, with the saved sums |
+
+Choose Git alone when someone reviews every commit before it counts, since that review already is the approval.
+
 ## Project structure
 
 ```
@@ -168,6 +185,9 @@ src/
   diff/                       shows how one text became another
 docs/
   reference.md                patterns, output, requests, records and every refusal
+  benchmarks.md               running the comparison with git and sha256sum
+bench/                        the program scripts/bench times the three tools with
+SKILL.md                      rules for coding agents in a project countersign guards
 AGENTS.md, CLAUDE.md          links to this README, for coding agents
 .canon/                       countersign's rules, and those for docs, scripts and workflows
 .hooks/                       the maintainer's Git hooks, which need tools countersign does not ship
@@ -175,6 +195,8 @@ AGENTS.md, CLAUDE.md          links to this README, for coding agents
 .gitattributes                checks every text file out with LF line endings, on every platform
 results-size.svg              the lines-of-code chart, drawn by scripts/loc.sh
 scripts/
+  bench                       times countersign against git and sha256sum
+  compared                    tries each row of the comparison table
   check                       runs the lint, test, rule and github checks
   loc.sh                      draws results-size.svg
 .github/

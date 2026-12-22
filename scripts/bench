@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Times countersign at its newest tag, or at this commit before the first one, against the git and sha256sum found on PATH.
+# Each checks 1,000 unchanged files, BENCH_RUNS times each (40 by default).
+# It writes results.json, results-time.svg and results-memory.svg, and needs GNU time, which macOS names gtime.
+# It refuses to start while the one-minute load is above 1.5, unless BENCH_ANY_LOAD=1 is set.
+# uptime translates what it prints, and it is read in English.
+export LC_ALL=C
+load=$(uptime | sed 's/.*load averages*: *//; s/[, ].*//')
+[[ $load =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "cannot read the load from uptime: $load" >&2; exit 1; }
+if [ "${BENCH_ANY_LOAD:-}" != 1 ] && awk "BEGIN { exit !($load > 1.5) }"; then
+  echo "the load is $load, too busy to time anything: try again when it is at most 1.5" >&2
+  exit 1
+fi
+work=$(mktemp -d)
+trap 'git worktree remove --force "$work/src" 2>/dev/null; rm -rf "$work"' EXIT
+tag=$(git describe --tags --abbrev=0 2>/dev/null || git rev-parse --short HEAD)
+git worktree add -q --detach "$work/src" "$tag"
+(cd "$work/src" && go build -o "$work/countersign" .)
+go build -o "$work/bench" ./bench
+
+# The records, the config and Git's settings stay in the temporary folder, so nobody's own approvals are read or changed.
+export XDG_STATE_HOME="$work/state" XDG_CONFIG_HOME="$work/config" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+mkdir -p "$work/project/rules"
+(
+  cd "$work/project"
+  printf 'version = 1\nfiles = ["rules/**"]\n' >countersign.toml
+  for i in $(seq 1000); do seq "$i" $((i + 200)) >"rules/$i"; done
+  git init --quiet
+  git add -A
+  git -c user.name=bench -c user.email=bench@example.com commit --quiet --message files
+  sha256sum countersign.toml rules/* >"$work/sums"
+  "$work/countersign" accept --id "$("$work/countersign" diff | grep -oE '\b[0-9a-f]{16}\b' | head -1)" >"$work/accepted"
+)
+"$work/bench" "${BENCH_RUNS:-40}" "$load" "$(command -v gtime || echo /usr/bin/time)" "$work" \
+  "$tag" "$(git --version | cut -d' ' -f3)" "$(sha256sum --version | sed -n '1s/.* //p')"

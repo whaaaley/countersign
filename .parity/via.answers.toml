@@ -7,10 +7,35 @@ verdict = "project"
 behavior = "countersign's own name in its workflow"
 [files."docs/benchmarks.md"]
 
-[[files."docs/benchmarks.md".file]]
-why = "countersign has no Go benchmarks: a run reads a few small files and exits."
+[[files."docs/benchmarks.md".0c468e112a02]]
+why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
 verdict = "project"
-behavior = "countersign documents no benchmark run"
+behavior = "countersign's comparison is with git and sha256sum"
+
+[[files."docs/benchmarks.md".15fe12f18147]]
+why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
+verdict = "project"
+behavior = "countersign's comparison is with git and sha256sum"
+
+[[files."docs/benchmarks.md".3be5f6b8bc22]]
+why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
+verdict = "project"
+behavior = "countersign's comparison is with git and sha256sum"
+
+[[files."docs/benchmarks.md".3ec65bdc5565]]
+why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
+verdict = "project"
+behavior = "countersign's comparison is with git and sha256sum"
+
+[[files."docs/benchmarks.md".4713cc8af124]]
+why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
+verdict = "project"
+behavior = "countersign's comparison is with git and sha256sum"
+
+[[files."docs/benchmarks.md".b1ab579e6964]]
+why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
+verdict = "project"
+behavior = "countersign's comparison is with git and sha256sum"
 [files."docs/performance.md"]
 
 [[files."docs/performance.md".file]]
@@ -40,10 +65,35 @@ verdict = "project"
 behavior = "countersign's docs describe countersign"
 [files."scripts/bench"]
 
-[[files."scripts/bench".file]]
-why = "countersign's comparison with other tools is not measured yet."
+[[files."scripts/bench".5d02ccd68fb4]]
+why = "Each project times itself against the tools closest to it, on a task of its own."
 verdict = "project"
-behavior = "countersign shows no time or memory chart yet"
+behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
+
+[[files."scripts/bench".691b0fc61cf9]]
+why = "Each project times itself against the tools closest to it, on a task of its own."
+verdict = "project"
+behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
+
+[[files."scripts/bench".69bff420df70]]
+why = "Each project times itself against the tools closest to it, on a task of its own."
+verdict = "project"
+behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
+
+[[files."scripts/bench".7318f81a4e83]]
+why = "Each project times itself against the tools closest to it, on a task of its own."
+verdict = "project"
+behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
+
+[[files."scripts/bench".83cfc6fde153]]
+why = "Each project times itself against the tools closest to it, on a task of its own."
+verdict = "project"
+behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
+
+[[files."scripts/bench".c2931f001cdb]]
+why = "Each project times itself against the tools closest to it, on a task of its own."
+verdict = "project"
+behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
 [files."scripts/check"]
 
 [[files."scripts/check".0ce9b9639fb6]]
@@ -52,10 +102,55 @@ verdict = "project"
 behavior = "countersign's own name in its script"
 [files."scripts/compared"]
 
-[[files."scripts/compared".file]]
-why = "countersign's comparison table is not written yet."
+[[files."scripts/compared".00fcde07925a]]
+why = "Each project tries the rows of its own table on the tools closest to it."
 verdict = "project"
-behavior = "countersign's README compares it with no tool yet"
+behavior = "countersign's table is about approvals, against git and sha256sum"
+
+[[files."scripts/compared".067d8d144d49]]
+why = "Each project tries the rows of its own table on the tools closest to it."
+verdict = "project"
+behavior = "countersign's table is about approvals, against git and sha256sum"
+
+[[files."scripts/compared".20e5e7a7ef41]]
+why = "Each project tries the rows of its own table on the tools closest to it."
+verdict = "project"
+behavior = "countersign's table is about approvals, against git and sha256sum"
+
+[[files."scripts/compared".2d0b738905b4]]
+why = "Each project tries the rows of its own table on the tools closest to it."
+verdict = "project"
+behavior = "countersign's table is about approvals, against git and sha256sum"
+
+[[files."scripts/compared".43fb62516d68]]
+why = "Each project tries the rows of its own table on the tools closest to it."
+verdict = "project"
+behavior = "countersign's table is about approvals, against git and sha256sum"
+
+[[files."scripts/compared".50be9ec02a6a]]
+why = "Each project tries the rows of its own table on the tools closest to it."
+verdict = "project"
+behavior = "countersign's table is about approvals, against git and sha256sum"
+
+[[files."scripts/compared".76a053291a4a]]
+why = "Each project tries the rows of its own table on the tools closest to it."
+verdict = "project"
+behavior = "countersign's table is about approvals, against git and sha256sum"
+
+[[files."scripts/compared".953f9ba68523]]
+why = "Each project tries the rows of its own table on the tools closest to it."
+verdict = "project"
+behavior = "countersign's table is about approvals, against git and sha256sum"
+
+[[files."scripts/compared".b7d350082d04]]
+why = "Each project tries the rows of its own table on the tools closest to it."
+verdict = "project"
+behavior = "countersign's table is about approvals, against git and sha256sum"
+
+[[files."scripts/compared".cfc5a64ef044]]
+why = "Each project tries the rows of its own table on the tools closest to it."
+verdict = "project"
+behavior = "countersign's table is about approvals, against git and sha256sum"
 [files."scripts/loc.sh"]
 
 [[files."scripts/loc.sh".8da040017690]]

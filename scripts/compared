@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Tries each row of the README's Compared with other tools table on this checkout's countersign, and on the git and sha256sum found on PATH.
+# It prints each command that behaves another way than the table says, and exits 1 when there is one.
+# The tools translate what they print, and it is read in English.
+export LC_ALL=C
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+go build -o "$work/countersign" .
+# The records and the config stay in the temporary folder, so nobody's own approvals are read or changed.
+export XDG_STATE_HOME="$work/state" XDG_CONFIG_HOME="$work/config"
+# So do Git's settings, which could change what its diff prints.
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+mkdir "$work/project"
+cd "$work/project"
+bad=0
+
+# Runs the command after the first two arguments, and expects the exit status $1 and a line holding $2 in what it prints, or no output when $2 is empty.
+try() {
+  local want=$1 text=$2 code=0 out
+  shift 2
+  out=$("$@" 2>&1) || code=$?
+  [ "$code" = "$want" ] && [[ -n $text && $out == *"$text"* || -z $text && -z $out ]] || { echo "$*: wanted $want and ${text:-no output}, got $code: $out"; bad=1; }
+}
+countersign() { "$work/countersign" "$@"; }
+waiting() { countersign diff | grep -oE '\b[0-9a-f]{16}\b' | head -1; }
+commit() { git add -A && git -c user.name=t -c user.email=t@example.com commit --quiet --message "$1"; }
+
+printf 'version = 1\nfiles = ["rules/**"]\n' >countersign.toml
+mkdir rules
+printf 'one\ntwo\n' >rules/a
+git init --quiet
+commit first
+sha256sum rules/a >"$work/sums"
+countersign accept --id "$(waiting)" >/dev/null
+
+# Nothing changed.
+try 0 "" git diff --exit-code
+try 0 "" sha256sum --check --quiet "$work/sums"
+countersign check >/dev/null || { echo "countersign check fails with nothing changed"; bad=1; }
+# A line dropped from a file, and whether the tool shows the line.
+printf 'one\n' >rules/a
+try 1 "rules/a" countersign check
+try 0 "-two" countersign diff
+try 1 "-two" git diff --exit-code
+try 1 "rules/a: FAILED" sha256sum --check --quiet "$work/sums"
+# An approval of a change that was edited again after it was read.
+read=$(waiting)
+printf 'none\n' >rules/a
+try 2 "no change waits under id $read" countersign accept --id "$read"
+# The change committed.
+commit second
+try 1 "rules/a" countersign check
+try 0 "" git diff --exit-code
+try 1 "rules/a: FAILED" sha256sum --check --quiet "$work/sums"
+# A file added beside it.
+countersign accept --id "$(waiting)" >/dev/null
+sha256sum rules/a >"$work/sums"
+printf 'new\n' >rules/b
+try 1 "rules/b" countersign check
+try 0 "" git diff --exit-code
+try 0 "" sha256sum --check --quiet "$work/sums"
+# A fresh clone, where only countersign has nothing to compare with.
+commit third
+git clone --quiet . "$work/clone"
+cd "$work/clone"
+try 1 "never approved" countersign check
+try 0 "" git diff --exit-code
+try 0 "" sha256sum --check --quiet "$work/sums"
+exit "$bad"
