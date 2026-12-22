@@ -3,6 +3,7 @@ package files
 
 import (
 	"bytes"
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
@@ -127,9 +128,9 @@ func ReadList(root string) ([]byte, error) {
 	return read(top, List)
 }
 
-// walk reads one folder, whose path is empty or ends with /. A symlink is read as itself and never followed.
-func walk(folder *os.Root, prefix string, patterns []Pattern, found map[string]File) error {
-	listing, err := folder.Open(".")
+// walk reads one folder, named with a / at its end, or empty for the project itself. A symlink is read as itself and never followed.
+func walk(top *os.Root, folder string, patterns []Pattern, found map[string]File) error {
+	listing, err := open(top, cmp.Or(strings.TrimSuffix(folder, "/"), "."), fs.FileMode.IsDir)
 	if err != nil {
 		return err
 	}
@@ -139,43 +140,31 @@ func walk(folder *os.Root, prefix string, patterns []Pattern, found map[string]F
 		return err
 	}
 	for _, name := range names {
-		path := prefix + name
-		info, err := folder.Lstat(name)
+		path := folder + name
+		info, err := top.Lstat(path)
 		switch {
 		case errors.Is(err, fs.ErrNotExist): // deleted since it was listed
+			continue
 		case err != nil:
 			return err
 		case info.IsDir():
-			if !reaches(path, name == ".git", patterns) {
-				continue
-			}
-			inner, err := folder.OpenRoot(name)
-			if err != nil {
-				return err
-			}
-			err = stands(folder, name, func() (fs.FileInfo, error) { return inner.Stat(".") }, fs.FileMode.IsDir)
-			if err == nil {
-				err = walk(inner, path+"/", patterns, found)
-			}
-			inner.Close()
-			if err != nil {
-				return err
+			if reaches(path, name == ".git", patterns) {
+				err = walk(top, path+"/", patterns, found)
 			}
 		case !Matched(path, patterns):
 		case info.Mode().Type() == fs.ModeSymlink:
-			target, err := folder.Readlink(name)
-			if err != nil {
-				return err
-			}
+			var target string
+			target, err = top.Readlink(path)
 			found[path] = File{Link: true, Data: []byte(target)}
 		case !info.Mode().IsRegular():
-			return fmt.Errorf("%s is neither a file nor a symlink", path)
+			err = fmt.Errorf("%s is neither a file nor a symlink", path)
 		default:
-			data, err := read(folder, name)
-			if err != nil {
-				return err
-			}
+			var data []byte
+			data, err = read(top, path)
 			found[path] = File{Data: data}
+		}
+		if err != nil {
+			return err
 		}
 	}
 	return nil
@@ -188,32 +177,43 @@ func reaches(path string, git bool, patterns []Pattern) bool {
 	})
 }
 
-// read reads the file of that name in the folder.
-func read(folder *os.Root, name string) ([]byte, error) {
-	file, err := folder.OpenFile(name, openFlags, 0)
+func read(top *os.Root, path string) ([]byte, error) {
+	file, err := open(top, path, fs.FileMode.IsRegular)
 	if err != nil {
 		return nil, err
 	}
 	defer file.Close()
-	if err := stands(folder, name, file.Stat, fs.FileMode.IsRegular); err != nil {
-		return nil, err
-	}
 	return io.ReadAll(file)
 }
 
-// stands makes sure that what was opened is the entry itself and of the kind wanted, not what a symlink put in its place leads to.
+// open opens the entry at the path, and refuses it when a symlink or another kind of entry took its place or that of a folder above it.
 // It looks after the open, since an open file keeps its identity, while one deleted since a look before can lend it to another.
-func stands(folder *os.Root, name string, opened func() (fs.FileInfo, error), kind func(fs.FileMode) bool) error {
-	handle, err := opened()
+func open(top *os.Root, path string, kind func(fs.FileMode) bool) (*os.File, error) {
+	file, err := top.OpenFile(path, openFlags, 0)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	entry, err := folder.Lstat(name)
-	if err != nil {
-		return err
+	opened, err := file.Stat()
+	for i := 0; err == nil && i < len(path); i++ {
+		var entry fs.FileInfo
+		switch {
+		case i == len(path)-1:
+			entry, err = top.Lstat(path)
+			if err == nil && kind(entry.Mode()) && os.SameFile(opened, entry) {
+				return file, nil
+			}
+		case path[i] == '/':
+			entry, err = top.Lstat(path[:i])
+			if err == nil && entry.IsDir() {
+				continue
+			}
+		default:
+			continue
+		}
+		if err == nil {
+			err = fmt.Errorf("%s was replaced while it was read", path)
+		}
 	}
-	if !kind(entry.Mode()) || !os.SameFile(handle, entry) {
-		return fmt.Errorf("%s was replaced while it was read", name)
-	}
-	return nil
+	file.Close()
+	return nil, err
 }

@@ -128,29 +128,32 @@ func TestReadNeverFollowsASymlink(t *testing.T) {
 	}
 }
 
-func TestReadTakesNothingASymlinkLeadsTo(t *testing.T) {
+func TestOpenTakesNothingASymlinkLeadsTo(t *testing.T) {
 	root := t.TempDir()
 	write(t, root, "other", "folder/x")
-	folder, err := os.OpenRoot(root)
+	top, err := os.OpenRoot(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer folder.Close()
+	defer top.Close()
 	for link, target := range map[string]string{"a": "other", "b": "folder"} {
 		if err := os.Symlink(target, filepath.Join(root, link)); err != nil {
 			t.Skip(err)
 		}
 	}
-	// As when the link takes the entry's place between the look at it and the open.
-	if data, err := read(folder, "a"); err == nil {
-		t.Errorf("read %q through a symlink", data)
+	// As when a link takes the place of an entry, or of a folder above it, between the look at it and the open.
+	for path, kind := range map[string]func(fs.FileMode) bool{"a": fs.FileMode.IsRegular, "b/x": fs.FileMode.IsRegular, "b": fs.FileMode.IsDir, "folder": fs.FileMode.IsRegular} {
+		if file, err := open(top, path, kind); err == nil {
+			file.Close()
+			t.Errorf("%s opens", path)
+		}
 	}
-	inner, err := folder.OpenRoot("b")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer inner.Close()
-	if stands(folder, "b", func() (fs.FileInfo, error) { return inner.Stat(".") }, fs.FileMode.IsDir) == nil {
-		t.Error("a folder opened through a symlink stands")
+	for path, kind := range map[string]func(fs.FileMode) bool{"other": fs.FileMode.IsRegular, "folder/x": fs.FileMode.IsRegular, "folder": fs.FileMode.IsDir, ".": fs.FileMode.IsDir} {
+		file, err := open(top, path, kind)
+		if err != nil {
+			t.Errorf("%s: %v", path, err)
+			continue
+		}
+		file.Close()
 	}
 }

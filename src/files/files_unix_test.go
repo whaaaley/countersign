@@ -3,6 +3,7 @@
 package files
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"syscall"
@@ -20,27 +21,35 @@ func TestReadRefusesAPipe(t *testing.T) {
 	}
 }
 
-func TestReadNeitherTakesNorWaitsForAPipe(t *testing.T) {
+func TestOpenNeitherTakesNorWaitsForAPipe(t *testing.T) {
 	root := t.TempDir()
 	if err := syscall.Mkfifo(filepath.Join(root, "a"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	folder, err := os.OpenRoot(root)
+	top, err := os.OpenRoot(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer folder.Close()
-	done := make(chan error, 1)
+	defer top.Close()
+	done := make(chan string, 1)
 	go func() {
-		_, err := read(folder, "a")
-		done <- err
+		for path, kind := range map[string]func(fs.FileMode) bool{"a": fs.FileMode.IsRegular, "a/x": fs.FileMode.IsRegular} {
+			if _, err := open(top, path, kind); err == nil {
+				done <- path + " opens"
+			}
+		}
+		_, err := open(top, "a", fs.FileMode.IsDir)
+		if err == nil {
+			done <- "a opens as a folder"
+		}
+		close(done)
 	}()
 	select {
-	case err := <-done:
-		if err == nil {
-			t.Error("read a pipe")
+	case wrong := <-done:
+		if wrong != "" {
+			t.Error(wrong)
 		}
 	case <-time.After(5 * time.Second):
-		t.Fatal("read waits for a pipe's writer")
+		t.Fatal("open waits for a pipe's writer")
 	}
 }
