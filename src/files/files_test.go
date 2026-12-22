@@ -126,3 +126,24 @@ func TestReadNeverFollowsASymlink(t *testing.T) {
 		t.Error("a symlink equals a file that holds its target")
 	}
 }
+
+func TestReadRefusesAFileReplacedSinceItWasLookedAt(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "a", "b")
+	folder, err := os.OpenRoot(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer folder.Close()
+	info, err := folder.Lstat("a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Remove(filepath.Join(root, "a"))
+	if err := os.Symlink("b", filepath.Join(root, "a")); err != nil {
+		t.Skip(err)
+	}
+	if data, err := read(folder, "a", info); err == nil {
+		t.Errorf("read %q through a symlink put in the file's place", data)
+	}
+}

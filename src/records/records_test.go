@@ -1,0 +1,91 @@
+package records
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/whaaaley/countersign/src/files"
+)
+
+func open(t *testing.T, project string) *Records {
+	t.Helper()
+	r, err := Open(project)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r
+}
+
+func save(t *testing.T, r *Records, decision string) {
+	t.Helper()
+	r.Approved = map[string]files.File{"a": {Data: []byte(decision)}}
+	if err := r.Save(time.Unix(0, 0), []string{decision}); err != nil {
+		t.Fatal(err)
+	}
+	r.Close()
+}
+
+func TestProjectsShareNoRecords(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	base := t.TempDir()
+	save(t, open(t, filepath.Join(base, "ab")), "x")
+	for _, name := range []string{"a:b", "ab/c", "Ab2"} {
+		if os.PathSeparator == '\\' && strings.Contains(name, ":") {
+			continue
+		}
+		r := open(t, filepath.Join(base, name))
+		if r.Approved != nil {
+			t.Errorf("%s starts with the approvals of ab", name)
+		}
+		r.Close()
+	}
+}
+
+func TestACrashBeforeTheLogIsFinishedByTheNextOpen(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	project := filepath.Join(t.TempDir(), "p")
+	save(t, open(t, project), "first")
+	r := open(t, project)
+	log := r.logPath()
+	before, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	save(t, r, "second")
+	whole, err := os.ReadFile(log)
+	if err != nil || strings.Count(string(whole), "\n") != 2 {
+		t.Fatalf("the log holds %q and %v", whole, err)
+	}
+	// What a crash leaves: none of the last lines, or part of them.
+	for _, torn := range []string{string(before), string(whole[:len(whole)-3]), string(whole)} {
+		if err := os.WriteFile(log, []byte(torn), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		r := open(t, project)
+		if got, _ := os.ReadFile(log); string(got) != string(whole) {
+			t.Errorf("a log left as %q becomes %q, want %q", torn, got, whole)
+		}
+		if string(r.Approved["a"].Data) != "second" {
+			t.Errorf("the records hold %q", r.Approved["a"].Data)
+		}
+		r.Close()
+	}
+}
+
+func TestAFailedSaveLogsNothing(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	r := open(t, filepath.Join(t.TempDir(), "p"))
+	defer r.Close()
+	if err := os.Mkdir(r.path(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Save(time.Unix(0, 0), []string{"accepted a"}); err == nil {
+		t.Fatal("saved over a folder")
+	}
+	if _, err := os.Stat(r.logPath()); err == nil {
+		t.Fatal("logged a decision the records lack")
+	}
+}

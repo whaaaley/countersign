@@ -5,10 +5,9 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
-	"maps"
 	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -98,72 +97,113 @@ func Matched(path string, patterns []Pattern) bool {
 	return path == List || slices.ContainsFunc(patterns, func(p Pattern) bool { return p.Matches(path) })
 }
 
-// Read reads countersign.toml and every file the patterns match, by path with /.
+// Read reads every file the patterns match, by path with /, and the list.
 func Read(root string, patterns []Pattern) (map[string]File, error) {
 	found := map[string]File{}
-	for _, base := range slices.Sorted(maps.Keys(bases(patterns))) {
-		if err := walk(root, base, patterns, found); err != nil {
-			return nil, err
-		}
+	top, err := os.OpenRoot(root)
+	if err != nil {
+		return nil, err
 	}
-	return found, nil
+	defer top.Close()
+	return found, walk(top, "", patterns, found)
 }
 
-func bases(patterns []Pattern) map[string]bool {
-	found := map[string]bool{List: true}
-	for _, p := range patterns {
-		found[p.base] = true
+// ReadList reads countersign.toml, which has to be a file of its own.
+func ReadList(root string) ([]byte, error) {
+	top, err := os.OpenRoot(root)
+	if err != nil {
+		return nil, err
 	}
-	return found
+	defer top.Close()
+	info, err := top.Lstat(List)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return nil, fmt.Errorf("no %s in the current folder", List)
+	case err != nil:
+		return nil, err
+	case !info.Mode().IsRegular():
+		return nil, fmt.Errorf("%s is not a file of its own", List)
+	}
+	return read(top, List, info)
 }
 
-func walk(root, base string, patterns []Pattern, found map[string]File) error {
-	// A folder on the way that is a symlink leads elsewhere, so nothing under it is the project's.
-	for i, c := range base {
-		if c == '/' {
-			if info, err := os.Lstat(filepath.Join(root, base[:i])); err != nil || !info.IsDir() {
-				return missing(err)
-			}
-		}
+// walk reads one folder, whose path is empty or ends with /. A symlink is read as itself and never followed.
+func walk(folder *os.Root, prefix string, patterns []Pattern, found map[string]File) error {
+	listing, err := folder.Open(".")
+	if err != nil {
+		return err
 	}
-	return filepath.WalkDir(filepath.Join(root, base), func(name string, entry fs.DirEntry, err error) error {
-		if err != nil {
-			return missing(err)
-		}
-		relative, err := filepath.Rel(root, name)
-		if err != nil {
-			return err
-		}
-		path := filepath.ToSlash(relative)
-		if entry.IsDir() {
-			if entry.Name() == ".git" && path != base {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if _, read := found[path]; read || !Matched(path, patterns) {
-			return nil
-		}
+	names, err := listing.Readdirnames(-1)
+	listing.Close()
+	if err != nil {
+		return err
+	}
+	for _, name := range names {
+		path := prefix + name
+		info, err := folder.Lstat(name)
 		switch {
-		case entry.Type() == fs.ModeSymlink:
-			target, err := os.Readlink(name)
+		case errors.Is(err, fs.ErrNotExist): // deleted since it was listed
+		case err != nil:
+			return err
+		case info.IsDir():
+			if !reaches(path, name == ".git", patterns) {
+				continue
+			}
+			inner, err := folder.OpenRoot(name)
+			if err != nil {
+				return err
+			}
+			opened, err := inner.Stat(".")
+			if err == nil && !os.SameFile(info, opened) {
+				err = fmt.Errorf("%s was replaced while it was read", path)
+			}
+			if err == nil {
+				err = walk(inner, path+"/", patterns, found)
+			}
+			inner.Close()
+			if err != nil {
+				return err
+			}
+		case !Matched(path, patterns):
+		case info.Mode().Type() == fs.ModeSymlink:
+			target, err := folder.Readlink(name)
+			if err != nil {
+				return err
+			}
 			found[path] = File{Link: true, Data: []byte(target)}
-			return missing(err)
-		case !entry.Type().IsRegular():
+		case !info.Mode().IsRegular():
 			return fmt.Errorf("%s is neither a file nor a symlink", path)
-		}
-		data, err := os.ReadFile(name)
-		if err == nil {
+		default:
+			data, err := read(folder, name, info)
+			if err != nil {
+				return err
+			}
 			found[path] = File{Data: data}
 		}
-		return missing(err)
+	}
+	return nil
+}
+
+// reaches reports whether a pattern can match below the folder. One named .git counts only when a pattern spells it out.
+func reaches(path string, git bool, patterns []Pattern) bool {
+	return slices.ContainsFunc(patterns, func(p Pattern) bool {
+		return strings.HasPrefix(p.base+"/", path+"/") || !git && (p.base == "" || strings.HasPrefix(path, p.base+"/"))
 	})
 }
 
-// missing drops the error of a file that is not there, which is a deleted file and no failure.
-func missing(err error) error {
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil
+// read reads the very file that was looked at, so one replaced since, as by a symlink, is refused.
+func read(folder *os.Root, name string, info fs.FileInfo) ([]byte, error) {
+	file, err := folder.Open(name)
+	if err != nil {
+		return nil, err
 	}
-	return err
+	defer file.Close()
+	opened, err := file.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !os.SameFile(info, opened) {
+		return nil, fmt.Errorf("%s was replaced while it was read", name)
+	}
+	return io.ReadAll(file)
 }

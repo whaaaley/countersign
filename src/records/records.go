@@ -21,6 +21,10 @@ type Records struct {
 	// Rejected holds the reason for each rejected change, by its id.
 	Rejected map[string]string `json:"rejected"`
 
+	// Last is what the log gained with these records, and At the log's length before it.
+	Last string `json:"last"`
+	At   int64  `json:"at"`
+
 	folder string
 	unlock func()
 }
@@ -48,9 +52,17 @@ func Open(project string) (*Records, error) {
 	if err == nil {
 		err = json.Unmarshal(data, r)
 	}
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return r, nil
+	case err != nil:
+		err = fmt.Errorf("the records in %s cannot be read: %w", r.path(), err)
+	default:
+		err = r.log()
+	}
+	if err != nil {
 		unlock()
-		return nil, fmt.Errorf("the records in %s cannot be read: %w", r.path(), err)
+		return nil, err
 	}
 	return r, nil
 }
@@ -59,29 +71,50 @@ func (r *Records) Close() { r.unlock() }
 
 func (r *Records) path() string { return filepath.Join(r.folder, "records.json") }
 
-// Under is the project's path as folders below another, without a leading / or a drive's colon.
+// Under is the project's path as folders below another, without a leading / or the colon of a drive.
 func Under(project string) string {
-	return strings.TrimLeft(strings.ReplaceAll(filepath.ToSlash(project), ":", ""), "/")
+	drive := filepath.VolumeName(project)
+	return strings.TrimLeft(filepath.ToSlash(strings.TrimSuffix(drive, ":")+project[len(drive):]), "/")
 }
 
-// Save logs the decisions and then replaces the records in one step.
-// A crash between the two leaves a change waiting that the log calls decided, and never the reverse.
+// Save replaces the records in one step, the decisions they come from among them, and then adds those to the log.
+// After a crash between the two, the next Open finishes the log, so neither ever tells of an answer the other lacks.
 func (r *Records) Save(now time.Time, decisions []string) error {
-	log, err := os.OpenFile(filepath.Join(r.folder, "log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
-	if err != nil {
-		return err
-	}
-	defer log.Close()
+	r.Last, r.At = "", 0
 	for _, decision := range decisions {
-		if _, err := fmt.Fprintln(log, now.UTC().Format(time.RFC3339), decision); err != nil {
-			return err
-		}
+		r.Last += now.UTC().Format(time.RFC3339) + " " + decision + "\n"
+	}
+	info, err := os.Stat(r.logPath())
+	switch {
+	case err == nil:
+		r.At = info.Size()
+	case !errors.Is(err, fs.ErrNotExist):
+		return err
 	}
 	data, err := json.Marshal(r)
 	if err != nil {
 		return err
 	}
-	return Replace(r.path(), data)
+	if err := Replace(r.path(), data); err != nil {
+		return err
+	}
+	return r.log()
+}
+
+func (r *Records) logPath() string { return filepath.Join(r.folder, "log") }
+
+// log makes sure the log ends with the last decisions, once and whole.
+func (r *Records) log() error {
+	file, err := os.OpenFile(r.logPath(), os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	info, err := file.Stat()
+	if err == nil && info.Size() < r.At+int64(len(r.Last)) {
+		_, err = file.WriteAt([]byte(r.Last), min(r.At, info.Size()))
+		err = errors.Join(err, file.Sync())
+	}
+	return errors.Join(err, file.Close())
 }
 
 // Replace writes a file only the user can read, so that a reader finds the old text or the new one, whole.

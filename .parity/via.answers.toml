@@ -24,17 +24,17 @@ why = "Each project's docs describe its own commands, formats and output under t
 verdict = "project"
 behavior = "countersign's docs describe countersign"
 
+[[files."docs/reference.md".9fe46dd5d975]]
+why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
+verdict = "project"
+behavior = "countersign's docs describe countersign"
+
 [[files."docs/reference.md".a458c42310ec]]
 why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
 verdict = "project"
 behavior = "countersign's docs describe countersign"
 
 [[files."docs/reference.md".d1374e825e12]]
-why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
-verdict = "project"
-behavior = "countersign's docs describe countersign"
-
-[[files."docs/reference.md".e540ea5d9b0f]]
 why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
 verdict = "project"
 behavior = "countersign's docs describe countersign"

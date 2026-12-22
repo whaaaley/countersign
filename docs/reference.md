@@ -47,9 +47,9 @@ Only the user can read them:
 - `log`: one line for each decision, `<time> accepted <path> <id>` or `<time> rejected <path> <id> <reason>`;
 - `lock`: held while a command runs, so two at once never lose an answer.
 
-A decision is logged before the records change, and the records are replaced in one step.
-A crash can therefore leave a change waiting that the log calls accepted, and never the reverse.
-On systems where Go offers no file lock, such as Solaris, run one command at a time.
+An answer replaces the records in one step, and the log gains its lines right after.
+When a crash comes between the two, the next command finishes the log.
+On systems where Go offers no file lock, such as Solaris, countersign refuses to run.
 
 ## Exit codes and refusals
 

@@ -4,9 +4,7 @@ package guard
 import (
 	"crypto/sha256"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
@@ -52,34 +50,36 @@ func Open() (*Project, error) {
 	if err != nil {
 		return nil, err
 	}
-	info, err := os.Lstat(filepath.Join(root, files.List))
-	switch {
-	case errors.Is(err, fs.ErrNotExist):
-		return nil, fmt.Errorf("no %s in the current folder", files.List)
-	case err != nil:
-		return nil, err
-	case !info.Mode().IsRegular():
-		return nil, fmt.Errorf("%s is not a file of its own", files.List)
-	}
-	list, err := os.ReadFile(filepath.Join(root, files.List))
-	if err != nil {
+	// Read once before the records, so a folder that is no project gets none, and again once this process has its turn.
+	if _, err := files.ReadList(root); err != nil {
 		return nil, err
 	}
 	p := &Project{Root: root}
-	if p.Patterns, err = files.Parse(list); err != nil {
-		return nil, fmt.Errorf("%s: %w", files.List, err)
-	}
 	if p.records, err = records.Open(root); err != nil {
 		return nil, err
 	}
-	// A file the approved list names is guarded until the user approves a list without it.
-	if p.current, err = files.Read(root, append(p.approvedPatterns(), p.Patterns...)); err != nil {
+	if err := p.read(); err != nil {
 		p.Close()
 		return nil, err
 	}
-	// The list compared is the one parsed above, even if it was written to since.
-	p.current[files.List] = files.File{Data: list}
 	return p, nil
+}
+
+func (p *Project) read() error {
+	list, err := files.ReadList(p.Root)
+	if err != nil {
+		return err
+	}
+	if p.Patterns, err = files.Parse(list); err != nil {
+		return fmt.Errorf("%s: %w", files.List, err)
+	}
+	// A file the approved list names is guarded until the user approves a list without it.
+	p.current, err = files.Read(p.Root, append(p.approvedPatterns(), p.Patterns...))
+	if err == nil {
+		// The list compared is the one parsed above, even if it was written to since.
+		p.current[files.List] = files.File{Data: list}
+	}
+	return err
 }
 
 func (p *Project) Close() { p.records.Close() }
@@ -206,7 +206,6 @@ func (p *Project) Accept(ids []string) ([]Change, error) {
 	// A file that left the list the user just approved is guarded no more.
 	patterns := p.approvedPatterns()
 	maps.DeleteFunc(p.records.Approved, func(path string, _ files.File) bool { return !files.Matched(path, patterns) })
-	maps.DeleteFunc(p.current, func(path string, _ files.File) bool { return !p.Guards(path) })
 	return accepted, p.records.Save(time.Now(), log)
 }
 

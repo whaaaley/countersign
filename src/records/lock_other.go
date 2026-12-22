@@ -2,5 +2,12 @@
 
 package records
 
-// lock does nothing here: Go's standard library holds no file lock for these systems, so commands must run one at a time.
-func lock(string) (func(), error) { return func() {}, nil }
+import (
+	"fmt"
+	"runtime"
+)
+
+// lock refuses, since Go's standard library holds no file lock for these systems, and two commands at once could lose an answer.
+func lock(string) (func(), error) {
+	return nil, fmt.Errorf("countersign cannot lock its records on %s", runtime.GOOS)
+}
