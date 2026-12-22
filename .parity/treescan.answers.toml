@@ -1,0 +1,111 @@
+[files]
+[files.".github/workflows/check.yaml"]
+
+[[files.".github/workflows/check.yaml".1126b7c567ff]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "countersign's CI runs countersign's own checks"
+
+[[files.".github/workflows/check.yaml".23db1e32036c]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "countersign's CI runs countersign's own checks"
+
+[[files.".github/workflows/check.yaml".5816df5db67f]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "countersign's CI runs countersign's own checks"
+
+[[files.".github/workflows/check.yaml".62272626868c]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "countersign's CI runs countersign's own checks"
+
+[[files.".github/workflows/check.yaml".8cd31ae39698]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "countersign's CI runs countersign's own checks"
+
+[[files.".github/workflows/check.yaml".94c438dfa4f6]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "countersign's CI runs countersign's own checks"
+
+[[files.".github/workflows/check.yaml".cf64b4b4379f]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "countersign's CI runs countersign's own checks"
+
+[[files.".github/workflows/check.yaml".f3986d8d8c3f]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "countersign's CI runs countersign's own checks"
+[files.".github/workflows/release.yaml"]
+
+[[files.".github/workflows/release.yaml".a0764d56962c]]
+why = "treescan is a library, so its release step needs no tag output for a later job, and its comments describe its own jobs."
+verdict = "project"
+behavior = "countersign's release step prints its tag"
+
+[[files.".github/workflows/release.yaml".b597346739e8]]
+why = "treescan is a library, so its release step needs no tag output for a later job, and its comments describe its own jobs."
+verdict = "project"
+behavior = "countersign's release step prints its tag"
+
+[[files.".github/workflows/release.yaml".cafa8917baf4]]
+why = "treescan is a library, so its release step needs no tag output for a later job, and its comments describe its own jobs."
+verdict = "project"
+behavior = "countersign's release step prints its tag"
+
+[[files.".github/workflows/release.yaml".fda4d157a3ce]]
+why = "treescan is a library, so its release step needs no tag output for a later job, and its comments describe its own jobs."
+verdict = "project"
+behavior = "countersign's release step prints its tag"
+[files."docs/benchmarks.md"]
+
+[[files."docs/benchmarks.md".01792cc29a0d]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/benchmarks.md".3bc1fda0ff9c]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/benchmarks.md".465e87b05e7c]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/benchmarks.md".52f4872d4e8b]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/benchmarks.md".6d483c9843ad]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/benchmarks.md".7f51208616d9]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/benchmarks.md".c9bf44f1fa12]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+[files."docs/reference.md"]
+
+[[files."docs/reference.md".file]]
+why = "Only a project whose reference, benchmarks or techniques outgrow its README keeps this page in docs/."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+[files."scripts/loc.sh"]
+
+[[files."scripts/loc.sh".51cf1fedc243]]
+why = "Line 3 names each repo's own code and the tools it is compared with."
+verdict = "project"
+behavior = "countersign's chart counts countersign's Go code alone"

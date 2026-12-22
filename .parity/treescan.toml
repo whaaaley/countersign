@@ -1,0 +1,2 @@
+reference = "../treescan"
+include = [".hooks/**", "docs/**", "scripts/loc.sh", ".github/workflows/release.yaml", ".github/workflows/check.yaml", "AGENTS.md", "CLAUDE.md", "LICENSE"]
