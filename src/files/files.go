@@ -185,3 +185,30 @@ func read(top *os.Root, path string) ([]byte, error) {
 	defer file.Close()
 	return io.ReadAll(file)
 }
+
+// open opens the entry at the path one name at a time, following no symlink, and refuses any but the kind wanted.
+func open(top *os.Root, path string, kind func(fs.FileMode) bool) (*os.File, error) {
+	file, err := top.Open(".")
+	if path != "." {
+		for name := range strings.SplitSeq(path, "/") {
+			if err != nil {
+				break
+			}
+			above := file
+			file, err = openAt(above, name)
+			above.Close()
+		}
+	}
+	if err != nil {
+		return nil, &fs.PathError{Op: "open", Path: path, Err: err}
+	}
+	info, err := file.Stat()
+	if err == nil && !kind(info.Mode()) {
+		err = fmt.Errorf("%s was replaced while it was read", path)
+	}
+	if err != nil {
+		file.Close()
+		return nil, err
+	}
+	return file, nil
+}
