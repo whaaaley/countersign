@@ -191,7 +191,7 @@ cadence numbers the release from the Conventional Commits since the newest one: 
 
 ## Code style
 
-Countersign is written in Go with one dependency, `github.com/pelletier/go-toml/v2`, which decodes `countersign.toml`.
+Countersign is written in Go with two dependencies: `github.com/pelletier/go-toml/v2` decodes `countersign.toml`, and `golang.org/x/sys` opens files without following a symlink.
 The code is formatted by `gofmt` and checked by `go vet`, which `scripts/check lint` runs.
 
 ## Unsupported
