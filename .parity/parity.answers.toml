@@ -1,12 +1,22 @@
 [files]
 [files.".github/workflows/check.yaml"]
 
+[[files.".github/workflows/check.yaml".092366a503ba]]
+why = "Each project's CI runs its own checks, and only parity needs Node, to check its layout with konsistent; both test on three systems."
+verdict = "project"
+behavior = "countersign's CI runs countersign's own checks"
+
 [[files.".github/workflows/check.yaml".5ee18547040e]]
 why = "Each project's CI runs its own checks, and only parity needs Node, to check its layout with konsistent; both test on three systems."
 verdict = "project"
 behavior = "countersign's CI runs countersign's own checks"
 
-[[files.".github/workflows/check.yaml".b41be8eeacca]]
+[[files.".github/workflows/check.yaml".6ba21a685484]]
+why = "Each project's CI runs its own checks, and only parity needs Node, to check its layout with konsistent; both test on three systems."
+verdict = "project"
+behavior = "countersign's CI runs countersign's own checks"
+
+[[files.".github/workflows/check.yaml".aa20b49d8cc3]]
 why = "Each project's CI runs its own checks, and only parity needs Node, to check its layout with konsistent; both test on three systems."
 verdict = "project"
 behavior = "countersign's CI runs countersign's own checks"
