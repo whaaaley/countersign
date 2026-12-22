@@ -15,10 +15,14 @@ import (
 
 const project = "/work/p"
 
+// state is the project's state folder, new for each setup.
+var state string
+
 // setup makes the user's config hold the text, and gives the folder the project's requests go in when it names $BASE.
 func setup(t *testing.T, config string) string {
 	t.Helper()
 	base, folder := filepath.Join(t.TempDir(), "requests"), t.TempDir()
+	state = t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", folder)
 	write(t, filepath.Join(folder, "countersign", "config.toml"), strings.ReplaceAll(config, "$BASE", filepath.ToSlash(base)))
 	return filepath.Join(base, records.Under(project), "countersign")
@@ -41,7 +45,7 @@ func change(id string) guard.Change {
 
 func file(t *testing.T, waiting ...guard.Change) {
 	t.Helper()
-	if err := File(project, waiting); err != nil {
+	if err := File(project, state, waiting); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -117,6 +121,24 @@ func TestNothingIsFiledUnlessTheUserNamesAFolder(t *testing.T) {
 	}
 }
 
+func TestNoRequestStaysInAFolderTheUserLeft(t *testing.T) {
+	old := setup(t, good)
+	kept := state
+	file(t, change(a))
+	next := setup(t, good)
+	state = kept
+	file(t, change(a))
+	if left, now := filed(t, old), filed(t, next); left != "" || now != a+".toml" {
+		t.Errorf("the old folder holds %q and the new one %q", left, now)
+	}
+	setup(t, "version = 1\n")
+	state = kept
+	file(t, change(a))
+	if left := filed(t, next); left != "" {
+		t.Errorf("with no folder set the last one holds %q", left)
+	}
+}
+
 func TestTheFolderMayStartAtHome(t *testing.T) {
 	setup(t, "version = 1\nrequests = '~/asks'\n")
 	home := t.TempDir()
@@ -136,7 +158,7 @@ func TestABadConfigIsNamed(t *testing.T) {
 		"version = 1\nrequests = ":       "config.toml: ",
 	} {
 		setup(t, text)
-		if err := File(project, nil); err == nil || !strings.Contains(err.Error(), want) {
+		if err := File(project, state, nil); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%q gives %v, want %q", text, err, want)
 		}
 	}

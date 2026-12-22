@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/whaaaley/countersign/src/guard"
 )
 
 // project makes the current folder a project with its own records, and gives a way to run countersign in it.
@@ -278,6 +280,38 @@ func TestARequestFollowsEachAnswer(t *testing.T) {
 	}
 	write(t, filepath.Join(config, "countersign", "config.toml"), "version = 2\n")
 	run(0, "warning: no request filed for a front end: ", "check")
+}
+
+func TestAnAnswerThatCannotBeSavedChangesNothing(t *testing.T) {
+	run := approved(t, "rules/a")
+	folder := t.TempDir()
+	write(t, filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "countersign", "config.toml"), "version = 1\nrequests = '"+filepath.ToSlash(folder)+"'\n")
+	write(t, "rules/a", "looser\n")
+	waiting := id(t, "rules/a")
+	project, err := guard.Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	records := filepath.Join(project.State(), "records.json")
+	project.Close()
+	if err := os.Chmod(filepath.Dir(records), 0o500); err != nil {
+		t.Fatal(err)
+	}
+	defer os.Chmod(filepath.Dir(records), 0o700)
+	if probe, err := os.Create(filepath.Join(filepath.Dir(records), "probe")); err == nil {
+		probe.Close()
+		t.Skip("this user or system writes to a folder without the permission")
+	}
+	run(2, "countersign: ", "accept", "--id", waiting)
+	run(2, "countersign: ", "reject", "--id", waiting, "no")
+	var all []string
+	filepath.WalkDir(folder, func(path string, entry os.DirEntry, err error) error { all = append(all, path); return nil })
+	if !strings.Contains(strings.Join(all, " "), waiting) {
+		t.Errorf("the request is gone: %v", all)
+	}
+	if got := run(1, "rules/a "+waiting, "check"); strings.Contains(got, "rejected") {
+		t.Errorf("a reject that was never saved shows:\n%s", got)
+	}
 }
 
 func TestRefusals(t *testing.T) {

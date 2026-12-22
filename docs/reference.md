@@ -49,7 +49,7 @@ requests = "~/requests"
 
 `requests` starts with `/` or `~/`, and is optional, as the file is.
 Each command then makes `<requests>/<project>/countersign/` hold one file, `<id>.toml`, for each change that waits on an answer, where `<project>` is the project's path without its first `/`.
-A change that was accepted, rejected, put back or replaced by a newer one has none.
+A change that was accepted, rejected, put back or replaced by a newer one has none, and neither has a folder that `config.toml` named before.
 
 | key | holds |
 |---|---|
@@ -69,6 +69,7 @@ Only the user can read them:
 
 - `records.json`: the approved content of each file, and the reason for each reject;
 - `log`: one line for each decision, `<time> accepted <path> <id>` or `<time> rejected <path> <id> <reason>`;
+- `requests`: the folder requests were last filed in;
 - `lock`: held while a command runs, so two at once never lose an answer.
 
 An answer replaces the records in one step, and the log gains its lines right after.

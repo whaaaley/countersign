@@ -30,32 +30,61 @@ type request struct {
 }
 
 // File makes the project's folder of requests hold one for each change that waits on an answer, and no other.
-// It does nothing when the user has set no folder.
-func File(project string, waiting []guard.Change) error {
+// It files nothing when the user has set no folder. The state folder remembers where requests went last,
+// so none is left behind to be answered when the user names another folder, or none.
+func File(project, state string, waiting []guard.Change) error {
 	base, err := folder()
-	if err != nil || base == "" {
+	if err != nil {
 		return err
 	}
-	own := filepath.Join(base, records.Under(project), tool)
+	own := ""
+	if base != "" {
+		own = filepath.Join(base, records.Under(project), tool)
+	}
+	marker := filepath.Join(state, "requests")
+	last, err := os.ReadFile(marker)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	if string(last) != own {
+		if len(last) > 0 {
+			if err := fill(string(last), nil); err != nil {
+				return err
+			}
+		}
+		if err := records.Replace(marker, []byte(own)); err != nil {
+			return err
+		}
+	}
+	if own == "" {
+		return nil
+	}
 	wanted := map[string][]byte{}
 	for _, c := range waiting {
 		if c.Rejected != "" {
 			continue
 		}
-		r := request{tool, project, "changed", guard.Name(c.Path) + " changed", ""}
-		if c.First {
-			r.Kind, r.Title = "unapproved", guard.Name(c.Path)+" and every file it lists were never approved"
-		}
-		detail := []string{fmt.Sprintf("+%d -%d\n", c.Gained, c.Lost)}
-		for _, part := range c.Parts {
-			detail = append(detail, part.String())
-		}
-		r.Detail = strings.Join(detail, "")
-		if wanted[c.ID+".toml"], err = toml.Marshal(r); err != nil {
+		if wanted[c.ID+".toml"], err = toml.Marshal(ask(project, c)); err != nil {
 			return err
 		}
 	}
-	filed, err := os.ReadDir(own)
+	return fill(own, wanted)
+}
+
+func ask(project string, c guard.Change) request {
+	r := request{tool, project, "changed", guard.Name(c.Path) + " changed", fmt.Sprintf("+%d -%d\n", c.Gained, c.Lost)}
+	if c.First {
+		r.Kind, r.Title = "unapproved", guard.Name(c.Path)+" and every file it lists were never approved"
+	}
+	for _, part := range c.Parts {
+		r.Detail += part.String()
+	}
+	return r
+}
+
+// fill makes the folder hold the requests wanted, and leaves alone what is no request.
+func fill(folder string, wanted map[string][]byte) error {
+	filed, err := os.ReadDir(folder)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
@@ -63,16 +92,19 @@ func File(project string, waiting []guard.Change) error {
 		if _, waits := wanted[entry.Name()]; waits || !name.MatchString(entry.Name()) {
 			continue
 		}
-		if err := os.Remove(filepath.Join(own, entry.Name())); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		if err := os.Remove(filepath.Join(folder, entry.Name())); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return err
 		}
 	}
 	for file, data := range wanted {
-		path := filepath.Join(own, file)
+		path := filepath.Join(folder, file)
 		if old, err := os.ReadFile(path); err == nil && bytes.Equal(old, data) {
 			continue
 		}
-		if err := errors.Join(os.MkdirAll(own, 0o700), records.Replace(path, data)); err != nil {
+		if err := os.MkdirAll(folder, 0o700); err != nil {
+			return err
+		}
+		if err := records.Replace(path, data); err != nil {
 			return err
 		}
 	}

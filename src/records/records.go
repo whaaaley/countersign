@@ -25,7 +25,8 @@ type Records struct {
 	Last string `json:"last"`
 	At   int64  `json:"at"`
 
-	folder string
+	// Folder holds everything countersign keeps about the project.
+	Folder string `json:"-"`
 	unlock func()
 }
 
@@ -35,11 +36,11 @@ func Open(project string) (*Records, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &Records{folder: filepath.Join(base, "countersign", Under(project)), Rejected: map[string]string{}}
-	if err := os.MkdirAll(r.folder, 0o700); err != nil {
+	r := &Records{Folder: filepath.Join(base, "countersign", Under(project)), Rejected: map[string]string{}}
+	if err := os.MkdirAll(r.Folder, 0o700); err != nil {
 		return nil, err
 	}
-	unlock, err := lock(filepath.Join(r.folder, "lock"))
+	unlock, err := lock(filepath.Join(r.Folder, "lock"))
 	if err != nil {
 		return nil, err
 	}
@@ -65,7 +66,7 @@ func Open(project string) (*Records, error) {
 
 func (r *Records) Close() { r.unlock() }
 
-func (r *Records) path() string { return filepath.Join(r.folder, "records.json") }
+func (r *Records) path() string { return filepath.Join(r.Folder, "records.json") }
 
 // UserFolder is the folder the variable names, or the one below the user's home when it names none.
 func UserFolder(variable, below string) (string, error) {
@@ -106,7 +107,7 @@ func (r *Records) Save(now time.Time, decisions []string) error {
 	return r.log()
 }
 
-func (r *Records) logPath() string { return filepath.Join(r.folder, "log") }
+func (r *Records) logPath() string { return filepath.Join(r.Folder, "log") }
 
 // log makes sure the log ends with the last decisions, once and whole.
 func (r *Records) log() error {

@@ -131,7 +131,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	defer project.Close()
 	err = run(project)
 	// A request that cannot be filed changes no answer, since check and diff show the same change.
-	if unfiled := requests.File(project.Root, project.Waiting()); unfiled != nil {
+	if unfiled := requests.File(project.Root, project.State(), project.Waiting()); unfiled != nil {
 		fmt.Fprintln(stderr, "warning: no request filed for a front end:", oneLine(unfiled))
 	}
 	if err != nil {

@@ -19,6 +19,11 @@ verdict = "project"
 behavior = "countersign documents no performance work"
 [files."docs/reference.md"]
 
+[[files."docs/reference.md".33e9a34e19a9]]
+why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
+verdict = "project"
+behavior = "countersign's docs describe countersign"
+
 [[files."docs/reference.md".7e859f872314]]
 why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
 verdict = "project"
@@ -30,11 +35,6 @@ verdict = "project"
 behavior = "countersign's docs describe countersign"
 
 [[files."docs/reference.md".d1374e825e12]]
-why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
-verdict = "project"
-behavior = "countersign's docs describe countersign"
-
-[[files."docs/reference.md".ec31a13210f6]]
 why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
 verdict = "project"
 behavior = "countersign's docs describe countersign"

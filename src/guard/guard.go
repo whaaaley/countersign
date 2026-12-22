@@ -84,6 +84,9 @@ func (p *Project) read() error {
 
 func (p *Project) Close() { p.records.Close() }
 
+// State is the folder that holds the project's records.
+func (p *Project) State() string { return p.records.Folder }
+
 func (p *Project) approvedPatterns() []files.Pattern {
 	patterns, _ := files.Parse(p.records.Approved[files.List].Data)
 	return patterns
@@ -188,25 +191,36 @@ func (p *Project) Accept(ids []string) ([]Change, error) {
 	if err != nil {
 		return nil, err
 	}
-	if p.records.Approved == nil {
-		p.records.Approved = map[string]files.File{}
+	next := *p.records
+	next.Approved, next.Rejected = maps.Clone(next.Approved), maps.Clone(next.Rejected)
+	if next.Approved == nil {
+		next.Approved = map[string]files.File{}
 	}
 	var log []string
 	for _, c := range accepted {
 		for _, part := range c.Parts {
 			if part.New == nil {
-				delete(p.records.Approved, part.Path)
+				delete(next.Approved, part.Path)
 			} else {
-				p.records.Approved[part.Path] = *part.New
+				next.Approved[part.Path] = *part.New
 			}
 			log = append(log, fmt.Sprintf("accepted %s %s", Name(part.Path), c.ID))
 		}
-		delete(p.records.Rejected, c.ID)
+		delete(next.Rejected, c.ID)
 	}
 	// A file that left the list the user just approved is guarded no more.
-	patterns := p.approvedPatterns()
-	maps.DeleteFunc(p.records.Approved, func(path string, _ files.File) bool { return !files.Matched(path, patterns) })
-	return accepted, p.records.Save(time.Now(), log)
+	patterns, _ := files.Parse(next.Approved[files.List].Data)
+	maps.DeleteFunc(next.Approved, func(path string, _ files.File) bool { return !files.Matched(path, patterns) })
+	return accepted, p.save(next, log)
+}
+
+// save keeps the records as they were unless the new ones are safely written.
+func (p *Project) save(next records.Records, log []string) error {
+	if err := next.Save(time.Now(), log); err != nil {
+		return err
+	}
+	p.records = &next
+	return nil
 }
 
 // Reject keeps the change waiting and holds the reason beside it.
@@ -216,8 +230,10 @@ func (p *Project) Reject(id, reason string) (Change, error) {
 		return Change{}, err
 	}
 	reason = diff.Plain(reason)
-	p.records.Rejected[id] = reason
-	return rejected[0], p.records.Save(time.Now(), []string{fmt.Sprintf("rejected %s %s %s", Name(rejected[0].Path), id, reason)})
+	next := *p.records
+	next.Rejected = maps.Clone(next.Rejected)
+	next.Rejected[id] = reason
+	return rejected[0], p.save(next, []string{fmt.Sprintf("rejected %s %s %s", Name(rejected[0].Path), id, reason)})
 }
 
 // Guards reports whether the path is a file the project guards.
