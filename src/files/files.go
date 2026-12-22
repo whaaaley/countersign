@@ -9,6 +9,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -155,7 +156,8 @@ func walk(top *os.Root, folder string, patterns []Pattern, found map[string]File
 		case info.Mode().Type() == fs.ModeSymlink:
 			var target string
 			target, err = top.Readlink(path)
-			found[path] = File{Link: true, Data: []byte(target)}
+			// Windows gives a target with backslashes, and one link reads the same on every system.
+			found[path] = File{Link: true, Data: []byte(filepath.ToSlash(target))}
 		case !info.Mode().IsRegular():
 			err = fmt.Errorf("%s is neither a file nor a symlink", path)
 		default:
