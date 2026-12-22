@@ -54,6 +54,7 @@ try 2 "no change waits under id $read" countersign accept --id "$read"
 commit second
 try 1 "rules/a" countersign check
 try 0 "" git diff --exit-code
+try 1 "-two" git diff --exit-code HEAD~1
 try 1 "rules/a: FAILED" sha256sum --check --quiet "$work/sums"
 # A file added beside it.
 countersign accept --id "$(waiting)" >/dev/null

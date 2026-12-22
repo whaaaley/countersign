@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # Times countersign at its newest tag, or at this commit before the first one, against the git and sha256sum found on PATH.
-# Each checks 1,000 unchanged files, BENCH_RUNS times each (40 by default).
+# Each checks the same 1,000 unchanged files, countersign.toml among them, BENCH_RUNS times each (40 by default).
 # It writes results.json, results-time.svg and results-memory.svg, and needs GNU time, which macOS names gtime.
 # It refuses to start while the one-minute load is above 1.5, unless BENCH_ANY_LOAD=1 is set.
 # uptime translates what it prints, and it is read in English.
@@ -27,7 +27,7 @@ mkdir -p "$work/project/rules"
 (
   cd "$work/project"
   printf 'version = 1\nfiles = ["rules/**"]\n' >countersign.toml
-  for i in $(seq 1000); do seq "$i" $((i + 200)) >"rules/$i"; done
+  for i in $(seq 999); do seq "$i" $((i + 200)) >"rules/$i"; done
   git init --quiet
   git add -A
   git -c user.name=bench -c user.email=bench@example.com commit --quiet --message files

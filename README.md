@@ -155,6 +155,14 @@ FILES
 
 [docs/reference.md](docs/reference.md) covers the patterns, the output, the requests, the records and every refusal.
 
+## Performance
+
+<img src="results-size.svg" width="100%" alt="Lines of code of countersign">
+
+The chart counts countersign's Go code, tests included, without blanks, comments or generated code.
+`scripts/loc.sh` draws it again from the tracked files.
+[docs/benchmarks.md](docs/benchmarks.md) explains how to time countersign against `git diff` and `sha256sum`.
+
 ## Compared with other tools
 
 `git diff` and `sha256sum --check` can also tell that a file changed.
@@ -165,11 +173,12 @@ The table compares them on the same file, and `scripts/compared` tries its rows 
 | Compares a file with | the content you approved | the content Git last staged or committed | a sum you saved |
 | Fails on a changed file | yes | with `--exit-code` | yes |
 | Shows the lines that changed | yes | yes | no |
-| Still fails once the change is committed | yes | no | yes |
+| Still fails once the change is committed | yes | only against an older commit you name | yes |
 | Fails on a file added beside the others | yes | no | no |
 | Refuses an approval when the file changed after you read it | yes | has no approval | has no approval |
 | Works in a fresh clone | no, you approve it again | yes | yes, with the saved sums |
 
+`git diff <commit>` can hold files to one commit, but then you keep track of which commit you approved, and move it for each file you accept.
 Choose Git alone when someone reviews every commit before it counts, since that review already is the approval.
 
 ## Project structure

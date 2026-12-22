@@ -7,12 +7,12 @@ verdict = "project"
 behavior = "countersign's own name in its workflow"
 [files."docs/benchmarks.md"]
 
-[[files."docs/benchmarks.md".0c468e112a02]]
+[[files."docs/benchmarks.md".15fe12f18147]]
 why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
 verdict = "project"
 behavior = "countersign's comparison is with git and sha256sum"
 
-[[files."docs/benchmarks.md".15fe12f18147]]
+[[files."docs/benchmarks.md".371fb791e1dc]]
 why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
 verdict = "project"
 behavior = "countersign's comparison is with git and sha256sum"
@@ -75,11 +75,6 @@ why = "Each project times itself against the tools closest to it, on a task of i
 verdict = "project"
 behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
 
-[[files."scripts/bench".69bff420df70]]
-why = "Each project times itself against the tools closest to it, on a task of its own."
-verdict = "project"
-behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
-
 [[files."scripts/bench".7318f81a4e83]]
 why = "Each project times itself against the tools closest to it, on a task of its own."
 verdict = "project"
@@ -90,7 +85,12 @@ why = "Each project times itself against the tools closest to it, on a task of i
 verdict = "project"
 behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
 
-[[files."scripts/bench".c2931f001cdb]]
+[[files."scripts/bench".9652d755a169]]
+why = "Each project times itself against the tools closest to it, on a task of its own."
+verdict = "project"
+behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
+
+[[files."scripts/bench".d836635ee5bb]]
 why = "Each project times itself against the tools closest to it, on a task of its own."
 verdict = "project"
 behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
@@ -137,17 +137,17 @@ why = "Each project tries the rows of its own table on the tools closest to it."
 verdict = "project"
 behavior = "countersign's table is about approvals, against git and sha256sum"
 
-[[files."scripts/compared".953f9ba68523]]
-why = "Each project tries the rows of its own table on the tools closest to it."
-verdict = "project"
-behavior = "countersign's table is about approvals, against git and sha256sum"
-
 [[files."scripts/compared".b7d350082d04]]
 why = "Each project tries the rows of its own table on the tools closest to it."
 verdict = "project"
 behavior = "countersign's table is about approvals, against git and sha256sum"
 
 [[files."scripts/compared".cfc5a64ef044]]
+why = "Each project tries the rows of its own table on the tools closest to it."
+verdict = "project"
+behavior = "countersign's table is about approvals, against git and sha256sum"
+
+[[files."scripts/compared".fa5539f29b48]]
 why = "Each project tries the rows of its own table on the tools closest to it."
 verdict = "project"
 behavior = "countersign's table is about approvals, against git and sha256sum"
