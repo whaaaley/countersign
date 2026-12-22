@@ -157,6 +157,8 @@ FILES
 
 ## Performance
 
+### Size
+
 <img src="results-size.svg" width="100%" alt="Lines of code of countersign">
 
 The chart counts countersign's Go code, tests included, without blanks, comments or generated code.
