@@ -140,8 +140,8 @@ FILES
   `accept` and `reject` take nothing but ids.
 - **The list guards itself.**
   A file taken off `countersign.toml` stays guarded until you accept the shorter list.
-- **A symlink is never followed.**
-  Countersign guards where it points, and a file replaced by a symlink is a change.
+- **What a symlink leads to is never read.**
+  Countersign guards where the symlink points, and a file replaced by one is a change.
 - **Text cannot mislead.**
   Characters that do not print, such as terminal escapes and those that reorder text, are shown as escapes.
 
