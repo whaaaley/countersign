@@ -2,17 +2,12 @@
 [files.".github/workflows/check.yaml"]
 
 [[files.".github/workflows/check.yaml".5ee18547040e]]
-why = "Only parity checks its layout with konsistent, which needs Node; countersign tests on three systems in a job of its own."
+why = "Each project's CI runs its own checks, and only parity needs Node, to check its layout with konsistent; both test on three systems."
 verdict = "project"
 behavior = "countersign's CI runs countersign's own checks"
 
-[[files.".github/workflows/check.yaml".d2994502caaf]]
-why = "Only parity checks its layout with konsistent, which needs Node; countersign tests on three systems in a job of its own."
-verdict = "project"
-behavior = "countersign's CI runs countersign's own checks"
-
-[[files.".github/workflows/check.yaml".d80fe4ef6351]]
-why = "Only parity checks its layout with konsistent, which needs Node; countersign tests on three systems in a job of its own."
+[[files.".github/workflows/check.yaml".b41be8eeacca]]
+why = "Each project's CI runs its own checks, and only parity needs Node, to check its layout with konsistent; both test on three systems."
 verdict = "project"
 behavior = "countersign's CI runs countersign's own checks"
 [files.".gitignore"]
@@ -91,7 +86,7 @@ why = "Each project's docs describe its own commands, formats and benchmarks und
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
-[[files."docs/reference.md".bd2aa0163f7d]]
+[[files."docs/reference.md".78ac980c57a1]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
