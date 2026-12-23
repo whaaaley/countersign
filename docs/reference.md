@@ -68,7 +68,7 @@ They sit in `$XDG_STATE_HOME/countersign/<project>/`, or below `~/.local/state` 
 Only the user can read them:
 
 - `records.json`: the approved content of each file, and the reason for each reject;
-- `log`: one line for each decision, `<time> accepted <path> <id>` or `<time> rejected <path> <id> <reason>`;
+- `log`: one line for each file an answer covers, `<time> accepted <path> <id>` or `<time> rejected <path> <id> <reason>`;
 - `requests`: the folder requests were last filed in;
 - `lock`: held while a command runs, so two at once never lose an answer.
 

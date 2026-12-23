@@ -3,6 +3,7 @@ package guard
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -55,5 +56,46 @@ func TestAFolderThatIsNoProjectGetsNoRecords(t *testing.T) {
 	}
 	if left, _ := os.ReadDir(state); len(left) != 0 {
 		t.Errorf("left %v", left)
+	}
+}
+
+func TestAnAcceptLastsWhileEitherListNamesTheFile(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	t.Chdir(t.TempDir())
+	write := func(path, text string) {
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("a", "a\n")
+	write("b", "b\n")
+	// Each step writes a list, checks what waits, and accepts one of the changes.
+	for _, step := range []struct{ list, waits, accept string }{
+		{"['a']", "countersign.toml", files.List},
+		{"['a', 'b']", "b countersign.toml", "b"},
+		{"['a', 'b']", "countersign.toml", files.List},
+		{"['a']", "countersign.toml", files.List},
+		{"['a', 'b']", "b countersign.toml", files.List},
+	} {
+		write(files.List, "version = 1\nfiles = "+step.list+"\n")
+		p, err := Open()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var paths []string
+		var id string
+		for _, c := range p.Waiting() {
+			paths = append(paths, c.Path)
+			if c.Path == step.accept {
+				id = c.ID
+			}
+		}
+		if got := strings.Join(paths, " "); got != step.waits {
+			t.Errorf("with files = %s, %q waits, want %q", step.list, got, step.waits)
+		}
+		if _, err := p.Accept([]string{id}); err != nil {
+			t.Error(err)
+		}
+		p.Close()
 	}
 }

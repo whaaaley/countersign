@@ -208,8 +208,9 @@ func (p *Project) Accept(ids []string) ([]Change, error) {
 		}
 		delete(next.Rejected, c.ID)
 	}
-	// A file that left the list the user just approved is guarded no more.
+	// A file off the approved list and the one that waits is guarded no more.
 	patterns, _ := files.Parse(next.Approved[files.List].Data)
+	patterns = append(patterns, p.Patterns...)
 	maps.DeleteFunc(next.Approved, func(path string, _ files.File) bool { return !files.Matched(path, patterns) })
 	return accepted, p.save(next, log)
 }
