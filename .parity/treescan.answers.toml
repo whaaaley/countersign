@@ -1,11 +1,6 @@
 [files]
 [files.".github/workflows/check.yaml"]
 
-[[files.".github/workflows/check.yaml".1126b7c567ff]]
-why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
-verdict = "project"
-behavior = "countersign's CI runs countersign's own checks"
-
 [[files.".github/workflows/check.yaml".23db1e32036c]]
 why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
 verdict = "project"
@@ -21,12 +16,7 @@ why = "treescan is a library that builds with and without cgo, so its CI also ch
 verdict = "project"
 behavior = "countersign's CI runs countersign's own checks"
 
-[[files.".github/workflows/check.yaml".8cd31ae39698]]
-why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
-verdict = "project"
-behavior = "countersign's CI runs countersign's own checks"
-
-[[files.".github/workflows/check.yaml".94c438dfa4f6]]
+[[files.".github/workflows/check.yaml".76eb182e1fc5]]
 why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
 verdict = "project"
 behavior = "countersign's CI runs countersign's own checks"
