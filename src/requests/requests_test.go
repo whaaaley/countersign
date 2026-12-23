@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/pelletier/go-toml/v2"
 
@@ -161,5 +162,29 @@ func TestABadConfigIsNamed(t *testing.T) {
 		if err := File(project, state, nil); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%q gives %v, want %q", text, err, want)
 		}
+	}
+}
+
+// hold keeps a file open for a moment, as a reader would. Windows lets nobody replace or remove it until then.
+func hold(t *testing.T, path string) {
+	t.Helper()
+	file, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.AfterFunc(50*time.Millisecond, func() { file.Close() })
+}
+
+func TestFilingWaitsOutAReader(t *testing.T) {
+	folder := setup(t, good)
+	replaced := change(a)
+	file(t, replaced)
+	replaced.Gained = 2
+	hold(t, filepath.Join(folder, a+".toml"))
+	file(t, replaced)
+	hold(t, filepath.Join(folder, a+".toml"))
+	file(t)
+	if got := filed(t, folder); got != "" {
+		t.Errorf("the folder still holds %s", got)
 	}
 }

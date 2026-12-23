@@ -111,3 +111,22 @@ func TestALogThatCannotBeWrittenUndoesNoAnswer(t *testing.T) {
 		t.Errorf("the records hold %q and the log %q, %v", r.Approved["a"].Data, data, err)
 	}
 }
+
+// hold keeps a file open for a moment, as a reader would. Windows lets nobody replace or remove it until then.
+func hold(t *testing.T, path string) {
+	t.Helper()
+	file, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.AfterFunc(50*time.Millisecond, func() { file.Close() })
+}
+
+func TestASaveWaitsOutAReader(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	project := filepath.Join(t.TempDir(), "p")
+	save(t, open(t, project), "first")
+	r := open(t, project)
+	hold(t, r.path())
+	save(t, r, "second")
+}

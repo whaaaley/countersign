@@ -7,7 +7,7 @@ uses = []
 
 [[rule]]
 title = "countersign names no tool it works beside"
-paths = ["src/**"]
+paths = ["src/**", "lib/**"]
 claims = [
   { op = "not contains", value = "canon" },
   { op = "not contains", value = "parity" },
@@ -20,7 +20,7 @@ Where it meets another tool, such as a front end that answers its requests, the 
 
 [[rule]]
 title = "countersign signs nothing"
-paths = ["src/**/*.go"]
+paths = ["src/**/*.go", "lib/**/*.go"]
 claims = [
   { op = "not contains", value = "crypto/hmac" },
   { op = "not contains", value = "crypto/rand" },
@@ -33,7 +33,7 @@ Earlier tools here sealed their own files that way, stopped every command over a
 
 [[rule]]
 title = "Only src/cli prints and picks exit codes"
-paths = ["src/**/*.go", "!src/cli/**"]
+paths = ["src/**/*.go", "lib/**/*.go", "!src/cli/**"]
 claims = [
   { op = "not contains", value = "os.Stdout" },
   { op = "not contains", value = "os.Stderr" },
