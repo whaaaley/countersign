@@ -194,7 +194,8 @@ src/
   requests/                   files each waiting change for a front end to show and answer
   records/                    keeps the approved content and the log, one process at a time
   diff/                       shows how one text became another
-lib/filelock/                 turns between commands that change one file, the same in parity and countersign
+lib/                          packages that know nothing of the tool that uses them
+  filelock/                   turns between commands that change one file, the same in parity and countersign
 docs/
   reference.md                patterns, output, requests, records and every refusal
   benchmarks.md               running the comparison with git and sha256sum
