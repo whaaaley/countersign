@@ -213,6 +213,7 @@ scripts/
   check                       runs the lint, test, rule and github checks
   loc.sh                      draws results-size.svg
 .github/
+  actions/go/                 sets up Go in a workflow, and keeps its build and test results between runs
   workflows/                  runs the checks, and releases main once they pass
 ```
 
