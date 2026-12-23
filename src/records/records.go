@@ -8,9 +8,11 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
+	"github.com/whaaaley/countersign/lib/filelock"
 	"github.com/whaaaley/countersign/src/files"
 )
 
@@ -40,7 +42,11 @@ func Open(project string) (*Records, error) {
 	if err := os.MkdirAll(r.Folder, 0o700); err != nil {
 		return nil, err
 	}
-	unlock, err := lock(filepath.Join(r.Folder, "lock"))
+	// Without a turn, two commands at once could lose an answer.
+	unlock, err := filelock.Lock(filepath.Join(r.Folder, "lock"), os.O_CREATE|os.O_RDWR)
+	if errors.Is(err, filelock.ErrNone) {
+		return nil, fmt.Errorf("countersign cannot lock its records on %s", runtime.GOOS)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -136,5 +142,5 @@ func Replace(path string, data []byte) error {
 	if err = errors.Join(err, next.Sync(), next.Close()); err != nil {
 		return err
 	}
-	return os.Rename(next.Name(), path)
+	return filelock.Rename(next.Name(), path)
 }

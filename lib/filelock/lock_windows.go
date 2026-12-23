@@ -1,4 +1,4 @@
-package records
+package filelock
 
 import (
 	"errors"
@@ -10,8 +10,9 @@ import (
 // Windows reports this when another process holds a file open and does not share it.
 const sharingViolation = syscall.Errno(32)
 
-// lock waits for this process's turn and returns what ends it. The system ends it too when a process dies.
-func lock(path string) (func(), error) {
+// Lock waits for this process's turn with the file, made when it is missing whatever flag says, and returns what ends the turn.
+// The file is opened unshared, and the system closes it when a process dies. Windows opens no folder this way.
+func Lock(path string, _ int) (func(), error) {
 	name, err := syscall.UTF16PtrFromString(path)
 	if err != nil {
 		return nil, err
@@ -24,6 +25,11 @@ func lock(path string) (func(), error) {
 		if !errors.Is(err, sharingViolation) {
 			return nil, &os.PathError{Op: "lock", Path: path, Err: err}
 		}
-		time.Sleep(10 * time.Millisecond)
+		time.Sleep(retryEvery)
 	}
+}
+
+// A replace also gives access denied while a reader holds the file.
+func held(err error) bool {
+	return errors.Is(err, sharingViolation) || errors.Is(err, syscall.ERROR_ACCESS_DENIED)
 }

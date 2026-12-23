@@ -13,6 +13,7 @@ import (
 
 	"github.com/pelletier/go-toml/v2"
 
+	"github.com/whaaaley/countersign/lib/filelock"
 	"github.com/whaaaley/countersign/src/guard"
 	"github.com/whaaaley/countersign/src/records"
 )
@@ -92,7 +93,9 @@ func fill(folder string, wanted map[string][]byte) error {
 		if _, waits := wanted[entry.Name()]; waits || !name.MatchString(entry.Name()) {
 			continue
 		}
-		if err := os.Remove(filepath.Join(folder, entry.Name())); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		// A front end may be reading the request.
+		err := filelock.WhenFree(func() error { return os.Remove(filepath.Join(folder, entry.Name())) })
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return err
 		}
 	}
