@@ -37,7 +37,7 @@ why = "treescan is a library, so its release step needs no tag output for a late
 verdict = "project"
 behavior = "countersign's release step prints its tag"
 
-[[files.".github/workflows/release.yaml".a919b12649e3]]
+[[files.".github/workflows/release.yaml".aec61dbda396]]
 why = "treescan is a library, so its release step needs no tag output for a later job, and its comments describe its own jobs."
 verdict = "project"
 behavior = "countersign's release step prints its tag"
