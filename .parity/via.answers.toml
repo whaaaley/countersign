@@ -7,17 +7,7 @@ verdict = "project"
 behavior = "countersign's own name in its workflow"
 [files."docs/benchmarks.md"]
 
-[[files."docs/benchmarks.md".11ac151526e1]]
-why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
-verdict = "project"
-behavior = "countersign's comparison is with git and sha256sum"
-
 [[files."docs/benchmarks.md".15fe12f18147]]
-why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
-verdict = "project"
-behavior = "countersign's comparison is with git and sha256sum"
-
-[[files."docs/benchmarks.md".183450b8f45b]]
 why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
 verdict = "project"
 behavior = "countersign's comparison is with git and sha256sum"
@@ -31,6 +21,21 @@ behavior = "countersign's comparison is with git and sha256sum"
 why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
 verdict = "project"
 behavior = "countersign's comparison is with git and sha256sum"
+
+[[files."docs/benchmarks.md".8749b86b2967]]
+why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
+verdict = "project"
+behavior = "countersign's comparison is with git and sha256sum"
+
+[[files."docs/benchmarks.md".a6306234a1f1]]
+why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
+verdict = "project"
+behavior = "countersign's comparison is with git and sha256sum"
+
+[[files."docs/benchmarks.md".ab2d6fdaf95d]]
+why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
+verdict = "project"
+behavior = "countersign's comparison is with git and sha256sum"
 [files."docs/performance.md"]
 
 [[files."docs/performance.md".file]]
@@ -39,17 +44,22 @@ verdict = "project"
 behavior = "countersign documents no performance work"
 [files."docs/reference.md"]
 
-[[files."docs/reference.md".397e850fd891]]
+[[files."docs/reference.md".00482ad9ed63]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/reference.md".05ab0f5009a6]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/reference.md".168aa0e079dc]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
 [[files."docs/reference.md".7e859f872314]]
-why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
-verdict = "project"
-behavior = "countersign's docs describe countersign"
-
-[[files."docs/reference.md".b97a3e6262ef]]
 why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
 verdict = "project"
 behavior = "countersign's docs describe countersign"
@@ -127,7 +137,7 @@ why = "Each project tries the rows of its own table on the tools closest to it."
 verdict = "project"
 behavior = "countersign's table is about approvals, against git and sha256sum"
 
-[[files."scripts/compared".d28fece9d17a]]
+[[files."scripts/compared".e7af82972d88]]
 why = "Each project tries the rows of its own table on the tools closest to it."
 verdict = "project"
 behavior = "countersign's table is about approvals, against git and sha256sum"
