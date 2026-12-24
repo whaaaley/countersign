@@ -28,16 +28,14 @@ Nor can it tell whether you read a change before you accepted it.
 
 ### Install
 
-1. Install countersign with the Go version listed in [go.mod](go.mod), or later:
+With [Go](https://go.dev/dl/) 1.21 or later, run:
 
-   ```sh
-   go install github.com/whaaaley/countersign@latest
-   ```
+```sh
+go install github.com/whaaaley/countersign@latest
+countersign --version
+```
 
-2. `go install` puts `countersign` in Go's bin folder, usually `~/go/bin`, which needs to be on your `PATH`.
-   To check, run `countersign --version`.
-
-3. If your agent's harness can deny commands, deny it `countersign accept` and `countersign reject`, which are yours alone.
+If the second line says `command not found`, add Go's bin folder, usually `~/go/bin`, to your `PATH`.
 
 ### First run
 
@@ -69,6 +67,8 @@ Nor can it tell whether you read a change before you accepted it.
    ```
 
    It names `scripts/check` with a new id and exits 1, until you accept the change or the file is put back.
+
+If your agent's harness, the program that runs it, can deny commands, deny it `countersign accept` and `countersign reject`, which are yours alone.
 
 In a project of yours, list its files the same way, such as `files = ["scripts/check", ".github/workflows/**"]`, and run `countersign check` where work leaves your machine, such as before a push or a release.
 One answer to a file then covers every edit made to it since the last one.
