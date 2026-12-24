@@ -44,12 +44,12 @@ verdict = "project"
 behavior = "countersign documents no performance work"
 [files."docs/reference.md"]
 
-[[files."docs/reference.md".7e859f872314]]
-why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
+[[files."docs/reference.md".397e850fd891]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
-behavior = "countersign's docs describe countersign"
+behavior = "what each project's long-form docs say"
 
-[[files."docs/reference.md".a458c42310ec]]
+[[files."docs/reference.md".7e859f872314]]
 why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
 verdict = "project"
 behavior = "countersign's docs describe countersign"
@@ -59,10 +59,10 @@ why = "Each project's docs describe its own commands, formats and output under t
 verdict = "project"
 behavior = "countersign's docs describe countersign"
 
-[[files."docs/reference.md".fb07e3600233]]
-why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
+[[files."docs/reference.md".d1e43e468ffc]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
-behavior = "countersign's docs describe countersign"
+behavior = "what each project's long-form docs say"
 [files."scripts/bench"]
 
 [[files."scripts/bench".5d02ccd68fb4]]
@@ -153,7 +153,7 @@ verdict = "project"
 behavior = "countersign's table is about approvals, against git and sha256sum"
 [files."scripts/loc.sh"]
 
-[[files."scripts/loc.sh".8da040017690]]
-why = "Each project's size chart compares it with the tools closest to it."
+[[files."scripts/loc.sh".f46fdcd7ec44]]
+why = "Line 3 names each project's own code and the tools it is compared with."
 verdict = "project"
-behavior = "countersign's chart shows other tools than via's"
+behavior = "which code each project's size chart counts"
