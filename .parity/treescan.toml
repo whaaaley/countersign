@@ -1,2 +1,2 @@
 reference = "../treescan"
-include = [".hooks/**", "docs/**", "scripts/loc.sh", ".github/actions/**", ".github/workflows/release.yaml", ".github/workflows/check.yaml", "AGENTS.md", "CLAUDE.md", "LICENSE"]
+include = [".canon/docs.toml", ".hooks/**", "docs/**", "scripts/loc.sh", ".github/actions/**", ".github/workflows/release.yaml", ".github/workflows/check.yaml", "AGENTS.md", "CLAUDE.md", "LICENSE"]

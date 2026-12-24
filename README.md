@@ -8,7 +8,6 @@
 
 Countersign is a command-line tool that remembers the last version of a file you approved, and fails its check when the file no longer matches.
 You see what changed, and accept or reject it.
-Install it with `go install github.com/whaaaley/countersign@latest`; [Install](#install) lists what it needs.
 
 It is for the files that hold a coding agent to its work, such as a check script, lint rules or CI workflows.
 An agent can pass any of those checks by loosening the file behind it, and only a careful reader of the diff would notice.
@@ -25,16 +24,9 @@ Countersign makes a loosened rule visible, and blocks wherever its check runs.
 It stops an agent that edits a rule to get past a check, by mistake or as a shortcut, and not one that sets out to defeat it.
 Nor can it tell whether you read a change before you accepted it.
 
-## Background
+## Quick start
 
-Rules for an agent live in files the agent can edit.
-Version control shows each edit, but only to someone who looks, and one line dropped from a check script is easy to miss in a long day of commits.
-
-Sealing or signing those files does not help, since a key the agent can read proves nothing about who used it.
-Countersign signs nothing.
-It keeps the approved text outside the project, compares, and asks.
-
-## Install
+### Install
 
 1. Install countersign with the Go version listed in [go.mod](go.mod), or later:
 
@@ -47,25 +39,51 @@ It keeps the approved text outside the project, compares, and asks.
 
 3. If your agent's harness can deny commands, deny it `countersign accept` and `countersign reject`, which are yours alone.
 
-## A first run
+### First run
 
-1. List the files to guard in `countersign.toml`, in the project's root:
+1. In an empty folder, make a script to guard:
+
+   ```sh
+   mkdir scripts
+   echo 'go test ./...' > scripts/check
+   ```
+
+2. List it in `countersign.toml`, in the same folder:
 
    ```toml
    version = 1
-   files = ["scripts/check", ".github/workflows/**"]
+   files = ["scripts/check"]
    ```
 
-2. Run `countersign diff` and read it.
+3. Run `countersign diff` and read it.
    Nothing is approved on first sight, so the whole list waits as one change under one id.
 
-3. Approve what you read, with the id `diff` printed: `countersign accept --id <id>`.
+4. Approve what you read, with the id `diff` printed: `countersign accept --id <id>`.
+   `countersign check` now exits 0.
 
-4. Run `countersign check` where work leaves your machine, such as before a push or a release.
-   One answer to a file then covers every edit made to it since the last one.
+5. Change the script, as an agent might, and check again:
+
+   ```sh
+   echo 'true' > scripts/check
+   countersign check
+   ```
+
+   It names `scripts/check` with a new id and exits 1, until you accept the change or the file is put back.
+
+In a project of yours, list its files the same way, such as `files = ["scripts/check", ".github/workflows/**"]`, and run `countersign check` where work leaves your machine, such as before a push or a release.
+One answer to a file then covers every edit made to it since the last one.
 
 List files that seldom change.
 A file that waits several times a day teaches you to accept without reading, and then nothing is guarded.
+
+## Background
+
+Rules for an agent live in files the agent can edit.
+Version control shows each edit, but only to someone who looks, and one line dropped from a check script is easy to miss in a long day of commits.
+
+Sealing or signing those files does not help, since a key the agent can read proves nothing about who used it.
+Countersign signs nothing.
+It keeps the approved text outside the project, compares, and asks.
 
 ## Usage
 
