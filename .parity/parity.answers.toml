@@ -16,12 +16,6 @@ behavior = "countersign's CI runs countersign's own checks"
 why = "Each project ignores the shared local files plus the folders only it makes."
 verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
-[files.".hooks/post-commit"]
-
-[[files.".hooks/post-commit".file]]
-why = "The user kept this hook for parity alone, where it exercises the hook parity offers other projects."
-verdict = "project"
-behavior = "countersign runs no post-commit hook"
 [files."docs/benchmarks.md"]
 
 [[files."docs/benchmarks.md".026f3ff20d04]]

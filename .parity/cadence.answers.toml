@@ -16,12 +16,6 @@ behavior = "which checks each project's CI runs"
 why = "cadence releases itself from its own source, where the others run the release they pin."
 verdict = "project"
 behavior = "countersign releases through the cadence release it pins"
-[files.".hooks/commit-msg"]
-
-[[files.".hooks/commit-msg".60b66c0d799e]]
-why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
-verdict = "project"
-behavior = "countersign checks commits with the motto release it pins"
 [files."docs/benchmarks.md"]
 
 [[files."docs/benchmarks.md".file]]
