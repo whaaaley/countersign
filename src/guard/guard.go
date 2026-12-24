@@ -21,6 +21,7 @@ import (
 type Project struct {
 	Root     string // the project's folder, with every symlink resolved
 	Patterns []files.Pattern
+	guarded  []files.Pattern // those of the list and of the approved one
 	current  map[string]files.File
 	records  *records.Records
 }
@@ -73,8 +74,8 @@ func (p *Project) read() error {
 	if p.Patterns, err = files.Parse(list); err != nil {
 		return fmt.Errorf("%s: %w", files.List, err)
 	}
-	// A file the approved list names is guarded until the user approves a list without it.
-	p.current, err = files.Read(p.Root, append(p.approvedPatterns(), p.Patterns...))
+	p.guarded = p.guards(p.records)
+	p.current, err = files.Read(p.Root, p.guarded)
 	if err == nil {
 		// The list compared is the one parsed above, even if it was written to since.
 		p.current[files.List] = files.File{Data: list}
@@ -82,15 +83,17 @@ func (p *Project) read() error {
 	return err
 }
 
+// guards is what the records' approved list and the list as it stands name together.
+// A file the approved list names is guarded until the user approves a list without it.
+func (p *Project) guards(r *records.Records) []files.Pattern {
+	approved, _ := files.Parse(r.Approved[files.List].Data)
+	return append(approved, p.Patterns...)
+}
+
 func (p *Project) Close() { p.records.Close() }
 
 // State is the folder that holds the project's records.
 func (p *Project) State() string { return p.records.Folder }
-
-func (p *Project) approvedPatterns() []files.Pattern {
-	patterns, _ := files.Parse(p.records.Approved[files.List].Data)
-	return patterns
-}
 
 // Waiting is every change the user has not approved, by path.
 func (p *Project) Waiting() []Change {
@@ -216,8 +219,7 @@ func (p *Project) Accept(ids []string) ([]Change, error) {
 		delete(next.Rejected, c.ID)
 	}
 	// A file off the approved list and the one that waits is guarded no more.
-	patterns, _ := files.Parse(next.Approved[files.List].Data)
-	patterns = append(patterns, p.Patterns...)
+	patterns := p.guards(&next)
 	maps.DeleteFunc(next.Approved, func(path string, _ files.File) bool { return !files.Matched(path, patterns) })
 	return accepted, p.save(next, log)
 }
@@ -227,7 +229,7 @@ func (p *Project) save(next records.Records, log []string) error {
 	if err := next.Save(time.Now(), log); err != nil {
 		return err
 	}
-	p.records = &next
+	p.records, p.guarded = &next, p.guards(&next)
 	return nil
 }
 
@@ -246,7 +248,7 @@ func (p *Project) Reject(id, reason string) (Change, error) {
 
 // Guards reports whether the path is a file the project guards.
 func (p *Project) Guards(path string) bool {
-	return files.Matched(path, append(p.approvedPatterns(), p.Patterns...))
+	return files.Matched(path, p.guarded)
 }
 
 // Unused is every pattern of the list that matches no file, and so guards nothing yet.
