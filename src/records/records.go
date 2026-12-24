@@ -38,7 +38,7 @@ func Open(project string) (*Records, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &Records{Folder: filepath.Join(base, "countersign", Under(project)), Rejected: map[string]string{}}
+	r := &Records{Folder: filepath.Join(base, "countersign", apart(project)), Rejected: map[string]string{}}
 	if err := os.MkdirAll(r.Folder, 0o700); err != nil {
 		return nil, err
 	}
@@ -87,6 +87,19 @@ func UserFolder(variable, below string) (string, error) {
 func Under(project string) string {
 	drive := filepath.VolumeName(project)
 	return strings.TrimLeft(filepath.ToSlash(strings.TrimSuffix(drive, ":")+project[len(drive):]), "/")
+}
+
+// apart is Under with a ~ after each folder named as a file the records of the project above it hold, so the two never meet.
+// A name that already ends in ~ gains one too, so no two projects share a folder.
+func apart(project string) string {
+	names := strings.Split(Under(project), "/")
+	for i, name := range names {
+		switch strings.ToLower(strings.TrimRight(name, "~")) {
+		case "records.json", "log", "lock", "requests":
+			names[i] += "~"
+		}
+	}
+	return strings.Join(names, "/")
 }
 
 // Save replaces the records in one step, the decisions they come from among them, and then adds those to the log.

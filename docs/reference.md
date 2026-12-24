@@ -67,6 +67,8 @@ When a request cannot be filed, or `config.toml` cannot be read, countersign say
 ## Records
 
 They sit in `$XDG_STATE_HOME/countersign/<project>/`, or below `~/.local/state` when `XDG_STATE_HOME` is unset or not absolute, where `<project>` is the project's path with every symlink resolved.
+A folder in that path named `records.json`, `log`, `lock` or `requests` gains a `~`, so a project inside another never meets the other's records.
+A project below such a folder that was approved before countersign v0.1.14 is asked for its approval once more.
 Only the user can read them:
 
 - `records.json`: the approved content of each file, and the reason for each reject;

@@ -44,6 +44,26 @@ func TestProjectsShareNoRecords(t *testing.T) {
 	}
 }
 
+// A project may sit in a folder of another, under a name the outer one's records use.
+func TestAProjectInsideAnotherKeepsItsOwnRecords(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	outer := filepath.Join(t.TempDir(), "p")
+	projects := []string{outer}
+	for _, name := range []string{"records.json", "log", "lock", "requests", "log~", "LOCK2", "a"} {
+		projects = append(projects, filepath.Join(outer, name), filepath.Join(outer, name, "log"))
+	}
+	for _, project := range projects {
+		save(t, open(t, project), project)
+	}
+	for _, project := range projects {
+		r := open(t, project)
+		if got := string(r.Approved["a"].Data); got != project {
+			t.Errorf("%s holds the approval of %q", project, got)
+		}
+		r.Close()
+	}
+}
+
 func TestACrashBeforeTheLogIsFinishedByTheNextOpen(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	project := filepath.Join(t.TempDir(), "p")
