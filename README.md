@@ -138,10 +138,11 @@ FILES
 ## What it does
 
 - **A changed, added or deleted file waits.**
+  So does one that becomes executable or stops being so, since Git skips a hook that is not executable.
   An added file is one that newly matches a pattern.
   Putting a file back clears it, with nothing to answer.
 - **An id names exact content.**
-  It is worked out from the path and the approved and current content, so if the file changes after you read it, its id is refused and nothing is approved.
+  It is worked out from the path and the approved and current content, execute bit included, so if the file changes after you read it, its id is refused and nothing is approved.
   `accept` and `reject` take nothing but ids.
 - **The list guards itself.**
   A file taken off `countersign.toml` stays guarded until you accept the shorter list.

@@ -23,11 +23,15 @@ const List = "countersign.toml"
 
 // File is what stands at a guarded path: a file's bytes, or the target of a symlink, which is never followed.
 type File struct {
-	Link bool   `json:"link,omitempty"`
+	Link bool `json:"link,omitempty"`
+	// Exec is whether the file's owner may run it, since Git skips a hook that nobody may.
+	Exec bool   `json:"exec,omitempty"`
 	Data []byte `json:"data"`
 }
 
-func (f File) Equal(other File) bool { return f.Link == other.Link && bytes.Equal(f.Data, other.Data) }
+func (f File) Equal(other File) bool {
+	return f.Link == other.Link && f.Exec == other.Exec && bytes.Equal(f.Data, other.Data)
+}
 
 type Pattern struct {
 	Source string
@@ -127,7 +131,8 @@ func ReadList(root string) ([]byte, error) {
 	case !info.Mode().IsRegular():
 		return nil, fmt.Errorf("%s is not a file of its own", List)
 	}
-	return read(top, List)
+	list, err := read(top, List)
+	return list.Data, err
 }
 
 // walk reads one folder, named with a / at its end, or empty for the project itself. A symlink is read as itself and never followed.
@@ -164,9 +169,7 @@ func walk(top *os.Root, folder string, patterns []Pattern, found map[string]File
 		case !info.Mode().IsRegular():
 			err = fmt.Errorf("%s is neither a file nor a symlink", path)
 		default:
-			var data []byte
-			data, err = read(top, path)
-			found[path] = File{Data: data}
+			found[path], err = read(top, path)
 		}
 		if err != nil {
 			return err
@@ -182,13 +185,18 @@ func reaches(path string, git bool, patterns []Pattern) bool {
 	})
 }
 
-func read(top *os.Root, path string) ([]byte, error) {
+func read(top *os.Root, path string) (File, error) {
 	file, err := open(top, path, fs.FileMode.IsRegular)
 	if err != nil {
-		return nil, err
+		return File{}, err
 	}
 	defer file.Close()
-	return io.ReadAll(file)
+	info, err := file.Stat()
+	if err != nil {
+		return File{}, err
+	}
+	data, err := io.ReadAll(file)
+	return File{Exec: info.Mode()&0o100 != 0, Data: data}, err
 }
 
 // open opens the entry at the path one name at a time, following no symlink, and refuses any but the kind wanted.

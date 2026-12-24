@@ -18,7 +18,9 @@ Each entry in `files` is a path from the project's root, written with `/`:
 
 An entry that is empty, starts with `/` or `!`, ends with `/`, or holds a `.` or `..` segment is refused.
 A folder named `.git` is searched only when the entry names it, as `.git/hooks/*` does.
-Permissions are not compared, only content.
+Of a file's permissions only one is compared, whether its owner may execute it, since Git skips a hook that is not executable.
+Windows has no such permission, so nothing is compared there.
+A file approved before countersign compared it waits once if it is executable.
 Do not list a file that holds secrets, since its content is copied into the records and shown by `diff`.
 
 ## Output

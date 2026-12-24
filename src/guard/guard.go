@@ -160,6 +160,13 @@ func (p Part) String() string {
 	case p.Old.Link:
 		state = "a file now, no longer a symlink"
 	}
+	was, is := p.Old != nil && p.Old.Exec, p.New != nil && p.New.Exec
+	switch {
+	case is && !was:
+		state += ", now executable"
+	case was && !is && p.New != nil:
+		state += ", no longer executable"
+	}
 	return fmt.Sprintf("%s: %s\n%s", Name(p.Path), state, p.diff())
 }
 
