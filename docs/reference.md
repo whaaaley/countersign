@@ -87,4 +87,5 @@ It exits 2, changing nothing and saying why on stderr, when:
 - an id given to `accept` or `reject` names no waiting change, in which case no other id of the command is approved either;
 - `diff` is given a path the list does not guard;
 - a guarded path is neither a file nor a symlink, such as a named pipe, or cannot be read;
+- the path of a guarded file is not valid UTF-8, which the records cannot hold;
 - the records cannot be read or written.

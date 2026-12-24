@@ -13,6 +13,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/pelletier/go-toml/v2"
 )
@@ -153,6 +154,8 @@ func walk(top *os.Root, folder string, patterns []Pattern, found map[string]File
 				err = walk(top, path+"/", patterns, found)
 			}
 		case !Matched(path, patterns):
+		case !utf8.ValidString(path): // the records and ids are JSON, which cannot hold it
+			err = fmt.Errorf("%q is not valid UTF-8, so its approval cannot be kept: rename it", path)
 		case info.Mode().Type() == fs.ModeSymlink:
 			var target string
 			target, err = top.Readlink(path)

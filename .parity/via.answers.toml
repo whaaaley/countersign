@@ -59,7 +59,7 @@ why = "Each project's docs describe its own commands, formats and output under t
 verdict = "project"
 behavior = "countersign's docs describe countersign"
 
-[[files."docs/reference.md".d1374e825e12]]
+[[files."docs/reference.md".fb07e3600233]]
 why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
 verdict = "project"
 behavior = "countersign's docs describe countersign"

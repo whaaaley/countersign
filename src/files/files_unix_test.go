@@ -21,6 +21,19 @@ func TestReadRefusesAPipe(t *testing.T) {
 	}
 }
 
+func TestReadRefusesAGuardedNameThatIsNotUTF8(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "a\xff"), nil, 0o644); err != nil {
+		t.Skip("the file system takes no such name:", err)
+	}
+	if _, err := Read(root, patterns(t, "b*")); err != nil {
+		t.Fatalf("a name no pattern matches is refused: %v", err)
+	}
+	if _, err := Read(root, patterns(t, "a*")); err == nil || err.Error() != `"a\xff" is not valid UTF-8, so its approval cannot be kept: rename it` {
+		t.Fatalf("error %v", err)
+	}
+}
+
 func TestOpenNeitherTakesNorWaitsForAPipe(t *testing.T) {
 	root := t.TempDir()
 	if err := syscall.Mkfifo(filepath.Join(root, "a"), 0o644); err != nil {
