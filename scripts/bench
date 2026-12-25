@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 
 # Times countersign at its newest tag, or at this commit before the first one, against the git and sha256sum found on PATH.
 # Each checks the same 1,000 unchanged files, countersign.toml among them, BENCH_RUNS times each (40 by default).
-# It writes results.json, results-time.svg and results-memory.svg, and needs GNU time, which macOS names gtime.
+# It writes results.json, results-time.svg and results-memory.svg, and needs hyperfine and GNU time, which macOS names gtime.
 # It refuses to start while the one-minute load is above 1.5, unless BENCH_ANY_LOAD=1 is set.
 # uptime translates what it prints, and it is read in English.
 export LC_ALL=C
@@ -34,5 +34,10 @@ mkdir -p "$work/project/rules"
   sha256sum countersign.toml rules/* >"$work/sums"
   "$work/countersign" accept --id "$("$work/countersign" diff | grep -oE '\b[0-9a-f]{16}\b' | head -1)" >"$work/accepted"
 )
-"$work/bench" "${BENCH_RUNS:-40}" "$load" "$(command -v gtime || echo /usr/bin/time)" "$work" \
-  "$tag" "$(git --version | cut -d' ' -f3)" "$(sha256sum --version | sed -n '1s/.* //p')"
+commands=("$work/countersign check" "git diff --exit-code" "sha256sum --check --quiet $work/sums")
+for command in "${commands[@]}"; do
+  (cd "$work/project" && $command) >"$work/said" 2>&1 || { echo "$command failed: $(cat "$work/said")" >&2; exit 1; }
+done
+"$work/bench" "${BENCH_RUNS:-40}" "$load" "$(command -v gtime || echo /usr/bin/time)" "$work" "$work/project" \
+  "Time to check 1,000 unchanged files, median" "Peak memory checking 1,000 unchanged files, median" \
+  countersign "$tag" "${commands[0]}" git "$(git --version | cut -d' ' -f3)" "${commands[1]}" sha256sum "$(sha256sum --version | sed -n '1s/.* //p')" "${commands[2]}"

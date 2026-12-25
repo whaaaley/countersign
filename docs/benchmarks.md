@@ -10,9 +10,9 @@
 BENCH_RUNS=200 scripts/bench
 ```
 
-It writes `results.json`, `results-time.svg` and `results-memory.svg`, and needs GNU time, which macOS names `gtime`.
-Each round runs the tools in turn, first to time them and then again under GNU time to read their peak memory, and the first three rounds are not counted.
-Every run must find 1,000 files unchanged, `countersign.toml` among them, or the benchmark stops.
+It writes `results.json`, `results-time.svg` and `results-memory.svg`, and needs [hyperfine](https://github.com/sharkdp/hyperfine) and GNU time, which macOS names `gtime`.
+Each tool must first find 1,000 files unchanged, `countersign.toml` among them, or the benchmark stops.
+hyperfine then times the tools one after the other, and GNU time reads their peak memory over as many runs. The first three runs of each are not counted.
 `git diff` skips reading a file whose size and times match those it recorded, while countersign and `sha256sum` read each file.
 
 It refuses to start while the one-minute load is above 1.5, unless `BENCH_ANY_LOAD=1` is set; `results.json` records the load.

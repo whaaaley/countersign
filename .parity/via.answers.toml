@@ -17,12 +17,12 @@ why = "Each project times itself against the tools closest to it, and countersig
 verdict = "project"
 behavior = "countersign's comparison is with git and sha256sum"
 
-[[files."docs/benchmarks.md".67d0557f1fa6]]
+[[files."docs/benchmarks.md".3f5bee4be4a8]]
 why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
 verdict = "project"
 behavior = "countersign's comparison is with git and sha256sum"
 
-[[files."docs/benchmarks.md".8749b86b2967]]
+[[files."docs/benchmarks.md".67d0557f1fa6]]
 why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
 verdict = "project"
 behavior = "countersign's comparison is with git and sha256sum"
@@ -70,12 +70,12 @@ verdict = "project"
 behavior = "what each project's long-form docs say"
 [files."scripts/bench"]
 
-[[files."scripts/bench".2b4658e9b318]]
+[[files."scripts/bench".09dacb263539]]
 why = "Each project times itself against the tools closest to it, on a task of its own."
 verdict = "project"
 behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
 
-[[files."scripts/bench".6d45abd4d5f3]]
+[[files."scripts/bench".2b4658e9b318]]
 why = "Each project times itself against the tools closest to it, on a task of its own."
 verdict = "project"
 behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
@@ -90,7 +90,7 @@ why = "Each project times itself against the tools closest to it, on a task of i
 verdict = "project"
 behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
 
-[[files."scripts/bench".e7b94a229b99]]
+[[files."scripts/bench".97b5296ec287]]
 why = "Each project times itself against the tools closest to it, on a task of its own."
 verdict = "project"
 behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
