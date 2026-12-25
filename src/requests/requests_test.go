@@ -198,10 +198,13 @@ func TestWhatKeepsARequestFromBeingFiledIsTold(t *testing.T) {
 		config string
 		block  func(folder string) error
 	}{
-		"a folder in place of the config":             {good, func(string) error { path := configPath(); return errors.Join(os.Remove(path), mkdir(path)) }},
-		"a folder in place of the marker":             {good, func(string) error { return mkdir(filepath.Join(state, "requests")) }},
-		"a file in place of the requests' folder":     {good, place},
-		"a file in place of the folder the user left": {good, func(string) error { return os.WriteFile(filepath.Join(state, "requests"), []byte(configPath()), 0o600) }},
+		"a folder in place of the config":         {good, func(string) error { path := configPath(); return errors.Join(os.Remove(path), mkdir(path)) }},
+		"a folder in place of the marker":         {good, func(string) error { return mkdir(filepath.Join(state, "requests")) }},
+		"a file in place of the requests' folder": {good, place},
+		"a request left behind that cannot be removed": {good, func(string) error {
+			left := filepath.Join(state, "left")
+			return errors.Join(mkdir(filepath.Join(left, "0123456789abcdef.toml", "held")), os.WriteFile(filepath.Join(state, "requests"), []byte(left), 0o600))
+		}},
 		"no home for ~": {"version = 1\nrequests = '~/asks'\n", func(string) error {
 			return errors.Join(os.Unsetenv("HOME"), os.Unsetenv("USERPROFILE"))
 		}},
