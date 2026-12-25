@@ -57,7 +57,7 @@ If the second line says `command not found`, add Go's bin folder, usually `~/go/
    Nothing is approved on first sight, so the whole list waits as one change under one id.
 
 4. Approve what you read, with the id `diff` printed: `countersign accept --id <id>`.
-   `countersign check` now exits 0.
+   Now `countersign check` finds nothing and exits 0.
 
 5. Change the script, as an agent might, and check again:
 
@@ -224,6 +224,7 @@ AGENTS.md, CLAUDE.md          links to this README, for coding agents
 .canon/                       countersign's rules, and those for docs, scripts and workflows
 .hooks/                       the maintainer's Git hooks, which need tools countersign does not ship
 .parity/                      which files countersign keeps in step with its sibling projects, and why each remaining difference stays
+countersign.toml              the checks, hooks, workflows and rules only the maintainer may approve changes to
 .gitattributes                checks every text file out with LF line endings, on every platform
 results-size.svg              the lines-of-code chart, drawn by scripts/loc.sh
 scripts/
