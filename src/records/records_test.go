@@ -1,6 +1,7 @@
 package records
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -149,4 +150,33 @@ func TestASaveWaitsOutAReader(t *testing.T) {
 	r := open(t, project)
 	hold(t, r.path())
 	save(t, r, "second")
+}
+
+// Each of these would lose an answer if it passed in silence.
+func TestRecordsThatCannotBeKeptAreRefused(t *testing.T) {
+	for name, block := range map[string]func(state, project string) error{
+		"a file in place of the folder": func(state, _ string) error { return os.WriteFile(filepath.Join(state, "countersign"), nil, 0o600) },
+		"a folder in place of the lock": func(state, project string) error {
+			return os.MkdirAll(filepath.Join(state, "countersign", Under(project), "lock"), 0o700)
+		},
+		"no home folder": func(string, string) error {
+			return errors.Join(os.Unsetenv("XDG_STATE_HOME"), os.Unsetenv("HOME"), os.Unsetenv("USERPROFILE"))
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			state, project := t.TempDir(), filepath.Join(t.TempDir(), "p")
+			// Setenv puts each variable back when the test ends, one the test unsets too.
+			for _, variable := range []string{"HOME", "USERPROFILE"} {
+				t.Setenv(variable, state)
+			}
+			t.Setenv("XDG_STATE_HOME", state)
+			if err := block(state, project); err != nil {
+				t.Fatal(err)
+			}
+			if r, err := Open(project); err == nil {
+				r.Close()
+				t.Error("opened records it cannot keep")
+			}
+		})
+	}
 }

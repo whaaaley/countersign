@@ -1,6 +1,7 @@
 package requests
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -187,4 +188,38 @@ func TestFilingWaitsOutAReader(t *testing.T) {
 	if got := filed(t, folder); got != "" {
 		t.Errorf("the folder still holds %s", got)
 	}
+}
+
+// A change that waits with no request to show it would never be answered.
+func TestWhatKeepsARequestFromBeingFiledIsTold(t *testing.T) {
+	mkdir := func(path string) error { return os.MkdirAll(path, 0o700) }
+	place := func(path string) error { return errors.Join(mkdir(filepath.Dir(path)), os.WriteFile(path, nil, 0o600)) }
+	for name, c := range map[string]struct {
+		config string
+		block  func(folder string) error
+	}{
+		"a folder in place of the config":             {good, func(string) error { path := configPath(); return errors.Join(os.Remove(path), mkdir(path)) }},
+		"a folder in place of the marker":             {good, func(string) error { return mkdir(filepath.Join(state, "requests")) }},
+		"a file in place of the requests' folder":     {good, place},
+		"a file in place of the folder the user left": {good, func(string) error { return os.WriteFile(filepath.Join(state, "requests"), []byte(configPath()), 0o600) }},
+		"no home for ~": {"version = 1\nrequests = '~/asks'\n", func(string) error {
+			return errors.Join(os.Unsetenv("HOME"), os.Unsetenv("USERPROFILE"))
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			// Setenv puts each variable back when the test ends, one the test unsets too.
+			t.Setenv("HOME", t.TempDir())
+			t.Setenv("USERPROFILE", os.Getenv("HOME"))
+			if err := c.block(setup(t, c.config)); err != nil {
+				t.Fatal(err)
+			}
+			if err := File(project, state, []guard.Change{change(a)}); err == nil {
+				t.Error("filed nothing and said nothing")
+			}
+		})
+	}
+}
+
+func configPath() string {
+	return filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "countersign", "config.toml")
 }
