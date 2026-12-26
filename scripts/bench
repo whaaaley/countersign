@@ -18,25 +18,25 @@ work=$(mktemp -d)
 trap 'git worktree remove --force "$work/src" 2>/dev/null; rm -rf "$work"' EXIT
 tag=$(git describe --tags --abbrev=0 2>/dev/null || git rev-parse --short HEAD)
 git worktree add -q --detach "$work/src" "$tag"
-(cd "$work/src" && go build -o "$work/countersign" .)
+go build -C "$work/src" -o "$work/countersign" .
 go build -o "$work/bench" ./bench
 
 # The records, the config and Git's settings stay in the temporary folder, so nobody's own approvals are read or changed.
 export XDG_STATE_HOME="$work/state" XDG_CONFIG_HOME="$work/config" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 mkdir -p "$work/project/rules"
-(
-  cd "$work/project"
-  printf 'version = 1\nfiles = ["rules/**"]\n' >countersign.toml
-  for i in $(seq 999); do seq "$i" $((i + 200)) >"rules/$i"; done
-  git init --quiet
-  git add -A
-  git -c user.name=bench -c user.email=bench@example.com commit --quiet --message files
-  sha256sum countersign.toml rules/* >"$work/sums"
-  "$work/countersign" accept --id "$("$work/countersign" diff | grep -oE '\b[0-9a-f]{16}\b' | head -1)" >"$work/accepted"
-)
+project() {
+  printf 'version = 1\nfiles = ["rules/**"]\n' >"$work/project/countersign.toml"
+  for i in $(seq 999); do seq "$i" $((i + 200)) >"$work/project/rules/$i"; done
+  git -C "$work/project" init --quiet
+  git -C "$work/project" add -A
+  git -C "$work/project" -c user.name=bench -c user.email=bench@example.com commit --quiet --message files
+  env -C "$work/project" sh -c 'sha256sum countersign.toml rules/*' >"$work/sums"
+  env -C "$work/project" "$work/countersign" accept --id "$(env -C "$work/project" "$work/countersign" diff | grep -oE '\b[0-9a-f]{16}\b' | head -1)" >"$work/accepted"
+}
+project
 commands=("$work/countersign check" "git diff --exit-code" "sha256sum --check --quiet $work/sums")
 for command in "${commands[@]}"; do
-  (cd "$work/project" && $command) >"$work/said" 2>&1 || { echo "$command failed: $(cat "$work/said")" >&2; exit 1; }
+  env -C "$work/project" $command >"$work/said" 2>&1 || { echo "$command failed: $(cat "$work/said")" >&2; exit 1; }
 done
 "$work/bench" "${BENCH_RUNS:-40}" "$load" "$(command -v gtime || echo /usr/bin/time)" "$work" "$work/project" \
   "Time to check 1,000 unchanged files, median" "Peak memory checking 1,000 unchanged files, median" \
