@@ -6,6 +6,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
 </p>
 
+**Know when an agent changes a file that only you should change.**
+
 Countersign is a command-line tool that remembers the last version of a file you approved, and fails its check when the file no longer matches.
 You see what changed, and accept or reject it.
 
