@@ -1,4 +1,4 @@
-# countersign reference
+# Countersign reference
 
 [Back to the README](../README.md)
 

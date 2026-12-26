@@ -191,7 +191,7 @@ The chart counts countersign's Go code, tests included, without blanks, comments
 `git diff` and `sha256sum --check` can also tell that a file changed.
 The table compares them on the same file, and `scripts/compared` tries its rows on all three tools:
 
-| | countersign | `git diff` | `sha256sum --check` |
+| | Countersign | `git diff` | `sha256sum --check` |
 |---|---|---|---|
 | Compares a file with | the content you approved | the content Git last staged or committed | a sum you saved |
 | Fails on a changed file | yes | with `--exit-code` | yes |
@@ -224,6 +224,7 @@ bench/                        the program scripts/bench times the three tools wi
 SKILL.md                      rules for coding agents in a project countersign guards
 AGENTS.md, CLAUDE.md          links to this README, for coding agents
 .canon/                       countersign's rules, and those for docs, scripts and workflows
+.canon-shared/                the canon rules shared word for word with the sibling projects
 .hooks/                       the maintainer's Git hooks, which need tools countersign does not ship
 .parity/                      which files countersign keeps in step with its sibling projects, and why each remaining difference stays
 countersign.toml              the checks and hooks only the maintainer may approve changes to
@@ -237,7 +238,7 @@ scripts/
 .github/workflows/            check.yaml runs the checks, and release.yaml releases main once they pass
 ```
 
-[canon](https://github.com/whaaaley/canon) is a separate tool that tests the rules in `.canon/` against the files; `scripts/check decisions` runs it.
+[Canon](https://github.com/whaaaley/canon) is a separate tool that tests the rules in `.canon/` against the files; `scripts/check decisions` runs it.
 
 ## Testing instructions
 
@@ -252,7 +253,7 @@ Run each check from the repository's root:
 ## Releases
 
 Each push to `main` runs `.github/workflows/release.yaml`, which releases countersign with [cadence](https://github.com/whaaaley/cadence), at the version the workflow pins, once the checks pass.
-cadence numbers the release from the Conventional Commits since the newest one: before 1.0.0 a `feat` or a breaking change raises the minor version, and anything else the patch.
+Cadence numbers the release from the Conventional Commits since the newest one: before 1.0.0 a `feat` or a breaking change raises the minor version, and anything else the patch.
 
 ## Code style
 

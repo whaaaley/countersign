@@ -59,10 +59,10 @@ why = "Each project's docs describe its own commands, formats and benchmarks und
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
-[[files."docs/reference.md".7e859f872314]]
-why = "Each project's docs describe its own commands, formats and output under the shared file names and sections."
+[[files."docs/reference.md".27531e63be40]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
-behavior = "countersign's docs describe countersign"
+behavior = "what each project's long-form docs say"
 
 [[files."docs/reference.md".d1e43e468ffc]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
