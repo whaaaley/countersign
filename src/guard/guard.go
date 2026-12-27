@@ -6,11 +6,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/whaaaley/countersign/src/diff"
 	"github.com/whaaaley/countersign/src/files"
@@ -44,10 +41,7 @@ type Change struct {
 
 // Open reads the project in the current folder. Close lets the next command in.
 func Open() (*Project, error) {
-	root, err := os.Getwd()
-	if err == nil {
-		root, err = filepath.EvalSymlinks(root)
-	}
+	root, err := currentFolder()
 	if err != nil {
 		return nil, err
 	}
@@ -226,7 +220,7 @@ func (p *Project) Accept(ids []string) ([]Change, error) {
 
 // save keeps the records as they were unless the new ones are safely written.
 func (p *Project) save(next records.Records, log []string) error {
-	if err := next.Save(time.Now(), log); err != nil {
+	if err := next.Save(now(), log); err != nil {
 		return err
 	}
 	p.records, p.guarded = &next, p.guards(&next)
