@@ -2,7 +2,9 @@ package files
 
 // Everything here runs for each file and folder of the project, once for each pattern.
 
-func (p Pattern) Matches(path string) bool { return under(path, p.base) && p.form.MatchString(path) }
+func (p Pattern) Matches(path string) bool {
+	return (p.loose || under(path, p.base)) && p.form.MatchString(path)
+}
 
 // Matched reports whether the path is the list itself or matches one of the patterns.
 func Matched(path string, patterns []Pattern) bool {

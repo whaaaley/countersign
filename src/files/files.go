@@ -34,6 +34,7 @@ func (f File) Equal(other File) bool {
 type Pattern struct {
 	Source string
 	base   string // the folder or file every match sits at or under
+	loose  bool   // the base holds U+FFFD, for which the form also takes a byte that is not UTF-8
 	form   *regexp.Regexp
 }
 
@@ -92,7 +93,8 @@ func compile(source string) (Pattern, error) {
 			form += "/"
 		}
 	}
-	return Pattern{source, strings.Join(segments[:plain], "/"), regexp.MustCompile("(?s)^(?:" + form + ")$")}, nil
+	base := strings.Join(segments[:plain], "/")
+	return Pattern{source, base, strings.ContainsRune(base, utf8.RuneError), regexp.MustCompile("(?s)^(?:" + form + ")$")}, nil
 }
 
 // Read reads every file the patterns match, by path with /, and the list.

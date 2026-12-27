@@ -39,6 +39,14 @@ func TestAPatternMatchesNoNeighbourOfItsFolder(t *testing.T) {
 	}
 }
 
+func TestAPatternWithTheReplacementCharacterMatchesAByteThatIsNotUTF8(t *testing.T) {
+	for path, want := range map[string]bool{"a\xff": true, "a\uFFFD": true, "ab": false, "b\xff": false} {
+		if got := patternsOf(t, "a\uFFFD")[0].Matches(path); got != want {
+			t.Errorf("a\uFFFD matches %q: %v", path, got)
+		}
+	}
+}
+
 func TestMatchingAsksForNoMemory(t *testing.T) {
 	patterns := patternsOf(t, "scripts/check", ".github/workflows/**", "**/lint.*.ts")
 	if n := testing.AllocsPerRun(100, func() {
