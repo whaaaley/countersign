@@ -235,7 +235,7 @@ scripts/
   compared                    tries each row of the comparison table
   check                       runs the lint, test, rule and github checks
   loc.sh                      draws results-size.svg
-.github/workflows/            check.yaml runs the checks, and release.yaml releases main once they pass
+.github/workflows/            check.yaml runs the checks, release.yaml releases main once they pass, and names.yaml checks the file names
 ```
 
 [Canon](https://github.com/whaaaley/canon) is a separate tool that tests the rules in `.canon/` against the files; `scripts/check decisions` runs it.
@@ -248,6 +248,7 @@ Run each check from the repository's root:
   It also fails when `results-size.svg` shows a different line count from the tracked files; run `scripts/loc.sh` to draw it again.
 - `scripts/check test` runs `go test ./...`, whose tests build their projects and records in temporary folders.
 - `scripts/check decisions` runs `canon check` on the rules in `.canon/`.
+- `go run github.com/whaaaley/dogtag@v0.1.6` checks that each file's name keeps to [Conventional Files](https://whaaaley.github.io/dogtag/), as `names.yaml` does on every push.
 - `scripts/check github` checks the GitHub page with `gh`: a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
 
 ## Releases
