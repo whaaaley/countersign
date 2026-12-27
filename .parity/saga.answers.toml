@@ -1,4 +1,16 @@
 [files]
+[files.".canon-shared/edge-go.toml"]
+
+[[files.".canon-shared/edge-go.toml".file]]
+why = "The edge rules are tried in countersign first, and saga takes them after the user has seen the result."
+verdict = "project"
+behavior = "None: saga would refuse commits for files it hasn't split yet."
+[files.".canon-shared/endings.toml"]
+
+[[files.".canon-shared/endings.toml".file]]
+why = "The edge rules are tried in countersign first, and saga takes them after the user has seen the result."
+verdict = "project"
+behavior = "None: saga would refuse commits for files it hasn't split yet."
 [files.".canon-shared/go.toml"]
 
 [[files.".canon-shared/go.toml".file]]

@@ -1,0 +1,31 @@
+version = 4
+
+# Edges of Go code, shared word for word with the sibling projects
+
+[patterns.go-reaches-outside]
+regex = '(?m)^\s*(?:import\s+)?(?:[\w.]+\s+)?"(?:os|os/\w+|net|net/\w+|syscall|math/rand|math/rand/v2|crypto/rand|golang\.org/x/sys/\w+)"|^\s*(?:import\s+)?[\w.]+\s+"(?:time|path/filepath)"|\btime\.(?:Now|Since|Until|Sleep|After|AfterFunc|Tick|NewTimer|NewTicker)\b|\bfilepath\.(?:EvalSymlinks|Walk|WalkDir|Glob|Abs)\b'
+hits = ["import \"os\"", "\t\"os/exec\"", "\tsystem \"os\"", "\t\"net/http\"", "\t\"golang.org/x/sys/unix\"", "\t. \"time\"", "started := time.Now()", "clock := time.Now", "root, err = filepath.EvalSymlinks(root)"]
+misses = ["\t\"io/fs\"", "\t\"time\"", "\t\"path/filepath\"", "func Save(now time.Time) error {", "filepath.Join(home, below)", "errors.Is(err, fs.ErrNotExist)", "\"github.com/someone/os\"", "time.RFC3339"]
+
+[[rule]]
+title = "Only an edge file reaches outside the program"
+paths = ["**/*.go", "!**/*_test.go", "!**/*_edge.go", "!**/*_edge_*.go", "!**/main.go"]
+kind = "file"
+claims = [{ op = "not matches", pattern = "go-reaches-outside" }]
+why = """
+Logic that asks the disk, another program, the network or the clock by itself can't be tested without them, and nobody sees from its name that it does.
+Put the call into a file beside it that ends in _edge.go, which takes plain values, makes the call and returns what it got, and let the logic decide on plain values:
+
+	// folder_edge.go
+	func readFolders(variable string) (named, home string, err error) {
+		home, err = os.UserHomeDir()
+		return os.Getenv(variable), home, err
+	}
+
+	// folder.go
+	func folderOf(named, home, below string, homeErr error) (string, error)
+
+An edge decides nothing: it adds what it was doing to an error and passes it on. A type or an error that the logic needs comes from io/fs, such as fs.ErrNotExist.
+A main.go may connect the two. A file that mixes them today stands in a [[skip]] of the project's own rules until it is split.
+Decided on 2026-12-26.
+"""

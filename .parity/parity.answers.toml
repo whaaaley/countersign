@@ -1,4 +1,16 @@
 [files]
+[files.".canon-shared/edge-go.toml"]
+
+[[files.".canon-shared/edge-go.toml".file]]
+why = "The edge rules are tried in countersign first, and parity takes them after the user has seen the result."
+verdict = "project"
+behavior = "None: parity would refuse commits for files it hasn't split yet."
+[files.".canon-shared/endings.toml"]
+
+[[files.".canon-shared/endings.toml".file]]
+why = "The edge rules are tried in countersign first, and parity takes them after the user has seen the result."
+verdict = "project"
+behavior = "None: parity would refuse commits for files it hasn't split yet."
 [files.".github/workflows/check.yaml"]
 
 [[files.".github/workflows/check.yaml".5ee18547040e]]
