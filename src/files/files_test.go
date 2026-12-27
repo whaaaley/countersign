@@ -131,11 +131,11 @@ func TestReadNeverFollowsASymlink(t *testing.T) {
 func TestOpenTakesNothingASymlinkLeadsTo(t *testing.T) {
 	root := t.TempDir()
 	write(t, root, "other", "folder/x")
-	top, err := os.OpenRoot(root)
+	project, err := openDisk(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer top.Close()
+	defer project.close()
 	for link, target := range map[string]string{"a": "other", "b": "folder"} {
 		if err := os.Symlink(target, filepath.Join(root, link)); err != nil {
 			t.Skip(err)
@@ -143,13 +143,13 @@ func TestOpenTakesNothingASymlinkLeadsTo(t *testing.T) {
 	}
 	// As when a link takes the place of an entry, or of a folder above it, between the look at it and the open.
 	for path, kind := range map[string]func(fs.FileMode) bool{"a": fs.FileMode.IsRegular, "b/x": fs.FileMode.IsRegular, "b": fs.FileMode.IsDir, "folder": fs.FileMode.IsRegular} {
-		if file, err := open(top, path, kind); err == nil {
+		if file, err := project.open(path, kind); err == nil {
 			file.Close()
 			t.Errorf("%s opens", path)
 		}
 	}
 	for path, kind := range map[string]func(fs.FileMode) bool{"other": fs.FileMode.IsRegular, "folder/x": fs.FileMode.IsRegular, "folder": fs.FileMode.IsDir, ".": fs.FileMode.IsDir} {
-		file, err := open(top, path, kind)
+		file, err := project.open(path, kind)
 		if err != nil {
 			t.Errorf("%s: %v", path, err)
 			continue

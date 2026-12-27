@@ -6,9 +6,7 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
-	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -107,69 +105,64 @@ func Matched(path string, patterns []Pattern) bool {
 // Read reads every file the patterns match, by path with /, and the list.
 func Read(root string, patterns []Pattern) (map[string]File, error) {
 	found := map[string]File{}
-	top, err := os.OpenRoot(root)
+	project, err := openDisk(root)
 	if err != nil {
 		return nil, err
 	}
-	defer top.Close()
-	return found, walk(top, "", patterns, found)
+	defer project.close()
+	return found, walk(project, "", patterns, found)
 }
 
 // ReadList reads countersign.toml, which has to be a file of its own.
 func ReadList(root string) ([]byte, error) {
-	top, err := os.OpenRoot(root)
+	project, err := openDisk(root)
 	if err != nil {
 		return nil, err
 	}
-	defer top.Close()
-	info, err := top.Lstat(List)
+	defer project.close()
+	mode, err := project.mode(List)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		return nil, fmt.Errorf("no %s in the current folder", List)
 	case err != nil:
 		return nil, err
-	case !info.Mode().IsRegular():
+	case !mode.IsRegular():
 		return nil, fmt.Errorf("%s is not a file of its own", List)
 	}
-	list, err := read(top, List)
+	list, err := project.read(List)
 	return list.Data, err
 }
 
 // walk reads one folder, named with a / at its end, or empty for the project itself. A symlink is read as itself and never followed.
-func walk(top *os.Root, folder string, patterns []Pattern, found map[string]File) error {
-	listing, err := open(top, cmp.Or(strings.TrimSuffix(folder, "/"), "."), fs.FileMode.IsDir)
-	if err != nil {
-		return err
-	}
-	names, err := listing.Readdirnames(-1)
-	listing.Close()
+func walk(project disk, folder string, patterns []Pattern, found map[string]File) error {
+	names, err := project.names(cmp.Or(strings.TrimSuffix(folder, "/"), "."))
 	if err != nil {
 		return err
 	}
 	for _, name := range names {
 		path := folder + name
-		info, err := top.Lstat(path)
+		mode, err := project.mode(path)
 		switch {
 		case errors.Is(err, fs.ErrNotExist): // deleted since it was listed
 			continue
 		case err != nil:
 			return err
-		case info.IsDir():
+		case mode.IsDir():
 			if reaches(path, name == ".git", patterns) {
-				err = walk(top, path+"/", patterns, found)
+				err = walk(project, path+"/", patterns, found)
 			}
 		case !Matched(path, patterns):
 		case !utf8.ValidString(path): // the records and ids are JSON, which cannot hold it
 			err = fmt.Errorf("%q is not valid UTF-8, so its approval cannot be kept: rename it", path)
-		case info.Mode().Type() == fs.ModeSymlink:
+		case mode.Type() == fs.ModeSymlink:
 			var target string
-			target, err = top.Readlink(path)
+			target, err = project.target(path)
 			// Windows gives a target with backslashes, and one link reads the same on every system.
 			found[path] = File{Link: true, Data: []byte(filepath.ToSlash(target))}
-		case !info.Mode().IsRegular():
+		case !mode.IsRegular():
 			err = fmt.Errorf("%s is neither a file nor a symlink", path)
 		default:
-			found[path], err = read(top, path)
+			found[path], err = project.read(path)
 		}
 		if err != nil {
 			return err
@@ -183,45 +176,4 @@ func reaches(path string, git bool, patterns []Pattern) bool {
 	return slices.ContainsFunc(patterns, func(p Pattern) bool {
 		return strings.HasPrefix(p.base+"/", path+"/") || !git && (p.base == "" || strings.HasPrefix(path, p.base+"/"))
 	})
-}
-
-func read(top *os.Root, path string) (File, error) {
-	file, err := open(top, path, fs.FileMode.IsRegular)
-	if err != nil {
-		return File{}, err
-	}
-	defer file.Close()
-	info, err := file.Stat()
-	if err != nil {
-		return File{}, err
-	}
-	data, err := io.ReadAll(file)
-	return File{Exec: info.Mode()&0o100 != 0, Data: data}, err
-}
-
-// open opens the entry at the path one name at a time, following no symlink, and refuses any but the kind wanted.
-func open(top *os.Root, path string, kind func(fs.FileMode) bool) (*os.File, error) {
-	file, err := top.Open(".")
-	if path != "." {
-		for name := range strings.SplitSeq(path, "/") {
-			if err != nil {
-				break
-			}
-			above := file
-			file, err = openAt(above, name)
-			above.Close()
-		}
-	}
-	if err != nil {
-		return nil, &fs.PathError{Op: "open", Path: path, Err: err}
-	}
-	info, err := file.Stat()
-	if err == nil && !kind(info.Mode()) {
-		err = fmt.Errorf("%s was replaced while it was read", path)
-	}
-	if err != nil {
-		file.Close()
-		return nil, err
-	}
-	return file, nil
 }

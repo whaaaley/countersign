@@ -39,19 +39,19 @@ func TestOpenNeitherTakesNorWaitsForAPipe(t *testing.T) {
 	if err := syscall.Mkfifo(filepath.Join(root, "a"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	top, err := os.OpenRoot(root)
+	project, err := openDisk(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer top.Close()
+	defer project.close()
 	done := make(chan string, 1)
 	go func() {
 		for path, kind := range map[string]func(fs.FileMode) bool{"a": fs.FileMode.IsRegular, "a/x": fs.FileMode.IsRegular} {
-			if _, err := open(top, path, kind); err == nil {
+			if _, err := project.open(path, kind); err == nil {
 				done <- path + " opens"
 			}
 		}
-		_, err := open(top, "a", fs.FileMode.IsDir)
+		_, err := project.open("a", fs.FileMode.IsDir)
 		if err == nil {
 			done <- "a opens as a folder"
 		}
