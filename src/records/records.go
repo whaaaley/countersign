@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -39,11 +38,11 @@ func Open(project string) (*Records, error) {
 		return nil, err
 	}
 	r := &Records{Folder: filepath.Join(base, "countersign", apart(project)), Rejected: map[string]string{}}
-	if err := os.MkdirAll(r.Folder, 0o700); err != nil {
+	if err := makeFolder(r.Folder); err != nil {
 		return nil, err
 	}
 	// Without a turn, two commands at once could lose an answer.
-	unlock, err := filelock.Lock(filepath.Join(r.Folder, "lock"), os.O_CREATE|os.O_RDWR)
+	unlock, err := lock(filepath.Join(r.Folder, "lock"))
 	if errors.Is(err, filelock.ErrNone) {
 		return nil, fmt.Errorf("countersign cannot lock its records on %s", runtime.GOOS)
 	}
@@ -51,7 +50,7 @@ func Open(project string) (*Records, error) {
 		return nil, err
 	}
 	r.unlock = unlock
-	data, err := os.ReadFile(r.path())
+	data, err := readFile(r.path())
 	if err == nil {
 		err = json.Unmarshal(data, r)
 	}
@@ -76,11 +75,18 @@ func (r *Records) path() string { return filepath.Join(r.Folder, "records.json")
 
 // UserFolder is the folder the variable names, or the one below the user's home when it names none.
 func UserFolder(variable, below string) (string, error) {
-	if folder := os.Getenv(variable); filepath.IsAbs(folder) {
-		return folder, nil
+	named, home, err := readFolders(variable)
+	return folderOf(named, home, below, err)
+}
+
+func folderOf(named, home, below string, homeErr error) (string, error) {
+	if filepath.IsAbs(named) {
+		return named, nil
 	}
-	home, err := os.UserHomeDir()
-	return filepath.Join(home, below), err
+	if homeErr != nil {
+		return "", homeErr
+	}
+	return filepath.Join(home, below), nil
 }
 
 // Under is the project's path as folders below another, without a leading / or the colon of a drive.
@@ -105,17 +111,15 @@ func apart(project string) string {
 // Save replaces the records in one step, the decisions they come from among them, and then adds those to the log.
 // After a crash between the two, the next Open finishes the log, so neither ever tells of an answer the other lacks.
 func (r *Records) Save(now time.Time, decisions []string) error {
-	r.Last, r.At = "", 0
+	r.Last = ""
 	for _, decision := range decisions {
 		r.Last += now.UTC().Format(time.RFC3339) + " " + decision + "\n"
 	}
-	info, err := os.Stat(r.logPath())
-	switch {
-	case err == nil:
-		r.At = info.Size()
-	case !errors.Is(err, fs.ErrNotExist):
+	length, err := size(r.logPath())
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
+	r.At = length
 	data, err := json.Marshal(r)
 	if err != nil {
 		return err
@@ -132,28 +136,13 @@ func (r *Records) logPath() string { return filepath.Join(r.Folder, "log") }
 
 // log makes sure the log ends with the last decisions, once and whole.
 func (r *Records) log() error {
-	file, err := os.OpenFile(r.logPath(), os.O_CREATE|os.O_WRONLY, 0o600)
+	file, err := openLog(r.logPath())
 	if err != nil {
 		return err
 	}
-	info, err := file.Stat()
-	if err == nil && info.Size() < r.At+int64(len(r.Last)) {
-		_, err = file.WriteAt([]byte(r.Last), min(r.At, info.Size()))
-		err = errors.Join(err, file.Sync())
+	length, err := file.size()
+	if err == nil && length < r.At+int64(len(r.Last)) {
+		err = file.write(r.Last, min(r.At, length))
 	}
-	return errors.Join(err, file.Close())
-}
-
-// Replace writes a file only the user can read, so that a reader finds the old text or the new one, whole.
-func Replace(path string, data []byte) error {
-	next, err := os.CreateTemp(filepath.Dir(path), ".next-*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(next.Name())
-	_, err = next.Write(data)
-	if err = errors.Join(err, next.Sync(), next.Close()); err != nil {
-		return err
-	}
-	return filelock.Rename(next.Name(), path)
+	return errors.Join(err, file.close())
 }

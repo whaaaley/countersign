@@ -180,3 +180,24 @@ func TestRecordsThatCannotBeKeptAreRefused(t *testing.T) {
 		})
 	}
 }
+
+func TestFolderOfTakesTheNamedFolderOrTheHome(t *testing.T) {
+	gone := errors.New("no home")
+	named, home := filepath.Join(t.TempDir(), "named"), filepath.Join(t.TempDir(), "home")
+	for _, c := range []struct {
+		named, home string
+		err         error
+		want        string
+		wantErr     error
+	}{
+		{named, home, nil, named, nil},
+		{named, "", gone, named, nil},
+		{"", home, nil, filepath.Join(home, ".config"), nil},
+		{"not/absolute", home, nil, filepath.Join(home, ".config"), nil},
+		{"", "", gone, "", gone},
+	} {
+		if got, err := folderOf(c.named, c.home, ".config", c.err); got != c.want || !errors.Is(err, c.wantErr) {
+			t.Errorf("folderOf(%q, %q) = %q, %v, want %q, %v", c.named, c.home, got, err, c.want, c.wantErr)
+		}
+	}
+}
