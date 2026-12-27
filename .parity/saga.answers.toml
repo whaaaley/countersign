@@ -17,6 +17,12 @@ behavior = "None: saga would refuse commits for files it hasn't split yet."
 why = "Each language has rules of its own: the seven Go tools share go.toml, and saga, in Rust, takes rust.toml."
 verdict = "project"
 behavior = "which language's rules canon checks"
+[files.".canon-shared/hot-go.toml"]
+
+[[files.".canon-shared/hot-go.toml".file]]
+why = "The hot rules are tried in countersign first, and saga takes them after the user has seen the result."
+verdict = "project"
+behavior = "None: saga would refuse commits for files nobody has looked at yet."
 [files.".canon-shared/rust.toml"]
 
 [[files.".canon-shared/rust.toml".file]]

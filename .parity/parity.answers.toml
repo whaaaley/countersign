@@ -11,6 +11,12 @@ behavior = "None: parity would refuse commits for files it hasn't split yet."
 why = "The edge rules are tried in countersign first, and parity takes them after the user has seen the result."
 verdict = "project"
 behavior = "None: parity would refuse commits for files it hasn't split yet."
+[files.".canon-shared/hot-go.toml"]
+
+[[files.".canon-shared/hot-go.toml".file]]
+why = "The hot rules are tried in countersign first, and parity takes them after the user has seen the result."
+verdict = "project"
+behavior = "None: parity would refuse commits for files nobody has looked at yet."
 [files.".github/workflows/check.yaml"]
 
 [[files.".github/workflows/check.yaml".5ee18547040e]]
