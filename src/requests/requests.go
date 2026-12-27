@@ -6,14 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
 
 	"github.com/pelletier/go-toml/v2"
 
-	"github.com/whaaaley/countersign/lib/filelock"
 	"github.com/whaaaley/countersign/src/guard"
 	"github.com/whaaaley/countersign/src/records"
 )
@@ -43,7 +41,7 @@ func File(project, state string, waiting []guard.Change) error {
 		own = filepath.Join(base, records.Under(project), tool)
 	}
 	marker := filepath.Join(state, "requests")
-	last, err := os.ReadFile(marker)
+	last, err := readFile(marker)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
@@ -85,26 +83,24 @@ func ask(project string, c guard.Change) request {
 
 // fill makes the folder hold the requests wanted, and leaves alone what is no request.
 func fill(folder string, wanted map[string][]byte) error {
-	filed, err := os.ReadDir(folder)
+	filed, err := names(folder)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	for _, entry := range filed {
-		if _, waits := wanted[entry.Name()]; waits || !name.MatchString(entry.Name()) {
+	for _, file := range filed {
+		if _, waits := wanted[file]; waits || !name.MatchString(file) {
 			continue
 		}
-		// A front end may be reading the request.
-		err := filelock.WhenFree(func() error { return os.Remove(filepath.Join(folder, entry.Name())) })
-		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		if err := remove(filepath.Join(folder, file)); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return err
 		}
 	}
 	for file, data := range wanted {
 		path := filepath.Join(folder, file)
-		if old, err := os.ReadFile(path); err == nil && bytes.Equal(old, data) {
+		if old, err := readFile(path); err == nil && bytes.Equal(old, data) {
 			continue
 		}
-		if err := os.MkdirAll(folder, 0o700); err != nil {
+		if err := makeFolder(folder); err != nil {
 			return err
 		}
 		if err := records.Replace(path, data); err != nil {
@@ -121,7 +117,7 @@ func folder() (string, error) {
 		return "", err
 	}
 	path := filepath.Join(config, tool, "config.toml")
-	data, err := os.ReadFile(path)
+	data, err := readFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return "", nil
 	}
@@ -140,7 +136,7 @@ func folder() (string, error) {
 	}
 	requests := settings.Requests
 	if below, ok := strings.CutPrefix(requests, "~/"); ok {
-		home, err := os.UserHomeDir()
+		home, err := readHome()
 		if err != nil {
 			return "", err
 		}
