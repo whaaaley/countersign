@@ -95,13 +95,6 @@ func compile(source string) (Pattern, error) {
 	return Pattern{source, strings.Join(segments[:plain], "/"), regexp.MustCompile("(?s)^(?:" + form + ")$")}, nil
 }
 
-func (p Pattern) Matches(path string) bool { return p.form.MatchString(path) }
-
-// Matched reports whether the path is the list itself or matches one of the patterns.
-func Matched(path string, patterns []Pattern) bool {
-	return path == List || slices.ContainsFunc(patterns, func(p Pattern) bool { return p.Matches(path) })
-}
-
 // Read reads every file the patterns match, by path with /, and the list.
 func Read(root string, patterns []Pattern) (map[string]File, error) {
 	found := map[string]File{}
@@ -169,11 +162,4 @@ func walk(project disk, folder string, patterns []Pattern, found map[string]File
 		}
 	}
 	return nil
-}
-
-// reaches reports whether a pattern can match below the folder. One named .git counts only when a pattern spells it out.
-func reaches(path string, git bool, patterns []Pattern) bool {
-	return slices.ContainsFunc(patterns, func(p Pattern) bool {
-		return strings.HasPrefix(p.base+"/", path+"/") || !git && (p.base == "" || strings.HasPrefix(path, p.base+"/"))
-	})
 }
