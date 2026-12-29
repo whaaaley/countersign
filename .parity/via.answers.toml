@@ -7,17 +7,22 @@ verdict = "project"
 behavior = "countersign's own name in its workflow"
 [files."docs/benchmarks.md"]
 
+[[files."docs/benchmarks.md".09b707aee045]]
+why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
 [[files."docs/benchmarks.md".15fe12f18147]]
 why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
 verdict = "project"
 behavior = "countersign's comparison is with git and sha256sum"
 
-[[files."docs/benchmarks.md".2a9183753ab9]]
+[[files."docs/benchmarks.md".19c136e741b7]]
 why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
 verdict = "project"
-behavior = "countersign's comparison is with git and sha256sum"
+behavior = "what each project's long-form docs say"
 
-[[files."docs/benchmarks.md".3f5bee4be4a8]]
+[[files."docs/benchmarks.md".2a9183753ab9]]
 why = "Each project times itself against the tools closest to it, and countersign has no Go benchmarks."
 verdict = "project"
 behavior = "countersign's comparison is with git and sha256sum"
