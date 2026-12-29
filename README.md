@@ -12,7 +12,7 @@ Countersign is a command-line tool that remembers the last version of a file you
 You see what changed, and accept or reject it.
 
 It is for the files that hold a coding agent to its work, such as a check script, lint rules or CI workflows.
-An agent can pass any of those checks by loosening the file behind it, and only a careful reader of the diff would notice.
+An agent can pass any of those checks by loosening the file behind it, and only a careful reader would notice.
 
 ```sh
 countersign check
@@ -24,7 +24,7 @@ countersign check
 **What it cannot do.** An agent that runs under your account can do whatever you can: edit countersign's records, run `countersign accept`, or take the check out of a script.
 Countersign makes a loosened rule visible, and blocks wherever its check runs.
 It stops an agent that edits a rule to get past a check, by mistake or as a shortcut, and not one that sets out to defeat it.
-Nor can it tell whether you read a change before you accepted it.
+Nor can it tell whether you read what you accept.
 
 ## Quick start
 
@@ -56,7 +56,7 @@ If the second line says `command not found`, add Go's bin folder, usually `~/go/
    ```
 
 3. Run `countersign diff` and read it.
-   Nothing is approved on first sight, so the whole list waits as one change under one id.
+   Nothing is approved on first sight, so the whole list waits as one change, under the one id that `diff` prints in its first line.
 
 4. Approve what you read, with the id `diff` printed: `countersign accept --id <id>`.
    Now `countersign check` finds nothing and exits 0.
@@ -76,7 +76,7 @@ In a project of yours, list its files the same way, such as `files = ["scripts/c
 One answer to a file then covers every edit made to it since the last one.
 
 List files that seldom change.
-A file that waits several times a day teaches you to accept without reading, and then nothing is guarded.
+A file that waits several times a day teaches you to accept without reading, and from that day on, nothing in the project is guarded any more.
 
 ## Background
 
@@ -170,7 +170,7 @@ FILES
   With a folder named in your own config, each waiting change is filed there for a program to show, and that program answers with `accept --id` or `reject --id`.
   One that answers by itself, without showing you the change, makes the check worthless.
 - **What a symlink leads to is never read.**
-  Countersign guards where the symlink points, and a file replaced by one is a change.
+  Countersign guards only the place it points to, and replacing a file by a symlink is a change like any other.
 - **Text cannot mislead.**
   Characters that do not print, such as terminal escapes and those that reorder text, are shown as escapes.
 
@@ -191,15 +191,16 @@ The chart counts countersign's Go code, tests included, without blanks, comments
 `git diff` and `sha256sum --check` can also tell that a file changed.
 The table compares them on the same file, and `scripts/compared` tries its rows on all three tools:
 
-| | Countersign | `git diff` | `sha256sum --check` |
-|---|---|---|---|
-| Compares a file with | the content you approved | the content Git last staged or committed | a sum you saved |
-| Fails on a changed file | yes | with `--exit-code` | yes |
-| Shows the lines that changed | yes | yes | no |
-| Still fails once the change is committed | yes | only against an older commit you name | yes |
-| Fails on a file added beside the others | yes | no | no |
-| Refuses an approval when the file changed after you read it | yes | has no approval | has no approval |
-| Works in a fresh clone | no, you approve it again | yes | yes, with the saved sums |
+```
+                                 Countersign        git diff                 sha256sum --check
+Compares a file with             what you approved  what Git last stored     a sum you saved
+Fails on a changed file          yes                with --exit-code         yes
+Shows the lines that changed     yes                yes                      no
+Still fails once committed       yes                against an older commit  yes
+Fails on a new file beside them  yes                no                       no
+Refuses an approval gone stale   yes                has no approval          has no approval
+Works in a fresh clone           no, approve again  yes                      yes, with the sums
+```
 
 `git diff <commit>` can hold files to one commit, but then you keep track of which commit you approved, and move it for each file you accept.
 Choose Git alone when someone reviews every commit before it counts, since that review already is the approval.
@@ -207,35 +208,36 @@ Choose Git alone when someone reviews every commit before it counts, since that 
 ## Project structure
 
 ```
-main.go                       entry point, passes arguments to cli.Run
+main.go             entry point, passes arguments to cli.Run
 src/
-  cli/                        reads the arguments and prints the page, the answers and each refusal
-  guard/                      compares the guarded files with the approved ones, and takes each answer
-  files/                      reads countersign.toml and the files its patterns match
-  requests/                   files each waiting change for a front end to show and answer
-  records/                    keeps the approved content and the log, one process at a time
-  diff/                       shows how one text became another
-lib/                          packages that know nothing of the tool that uses them
-  filelock/                   turns between commands that change one file, the same in parity and countersign
+  cli/              reads the arguments and prints the page, the answers and each refusal
+  guard/            compares the guarded files with the approved ones, and takes each answer
+  files/            reads countersign.toml and the files its patterns match
+  requests/         files each waiting change for a front end to show and answer
+  records/          keeps the approved content and the log, one process at a time
+  diff/             shows how one text became another
+lib/                packages that know nothing of the tool that uses them
+  filelock/         turns between commands that change one file
 docs/
-  reference.md                patterns, output, requests, records and every refusal
-  benchmarks.md               running the comparison with git and sha256sum
-bench/                        the program scripts/bench times the three tools with
-SKILL.md                      rules for coding agents in a project countersign guards
-AGENTS.md, CLAUDE.md          links to this README, for coding agents
-.canon/                       countersign's rules, and those for docs, scripts and workflows
-.canon-shared/                the canon rules shared word for word with the sibling projects
-.hooks/                       the maintainer's Git hooks, which need tools countersign does not ship
-.parity/                      which files countersign keeps in step with its sibling projects, and why each remaining difference stays
-countersign.toml              the checks and hooks only the maintainer may approve changes to
-.gitattributes                checks every text file out with LF line endings, on every platform
-results-size.svg              the lines-of-code chart, drawn by scripts/loc.sh
+  reference.md      patterns, output, requests, records and every refusal
+  benchmarks.md     running the comparison with git and sha256sum
+bench/              the program scripts/bench times the three tools with
+SKILL.md            rules for coding agents in a project countersign guards
+AGENTS.md           links to this README, for coding agents
+CLAUDE.md           links to this README, for Claude Code
+.canon/             countersign's rules, and those for docs, scripts and workflows
+.canon-shared/      the canon rules shared word for word with the sibling projects
+.hooks/             the maintainer's Git hooks, which need tools countersign does not ship
+.parity/            what it keeps in step with its sibling projects, and why the rest differs
+countersign.toml    the checks and hooks only the maintainer may approve changes to
+.gitattributes      checks every text file out with LF line endings, on every platform
+results-size.svg    the lines-of-code chart, drawn by scripts/loc.sh
 scripts/
-  bench                       times countersign against git and sha256sum
-  compared                    tries each row of the comparison table
-  check                       runs the lint, test, rule and github checks
-  loc.sh                      draws results-size.svg
-.github/workflows/            check.yaml runs the checks, release.yaml releases main once they pass, and names.yaml checks the file names
+  bench             times countersign against git and sha256sum
+  compared          tries each row of the comparison table
+  check             runs the lint, test, rule and github checks
+  loc.sh            draws results-size.svg
+.github/workflows/  the checks, the release once they pass, and the file names
 ```
 
 [Canon](https://github.com/whaaaley/canon) is a separate tool that tests the rules in `.canon/` against the files; `scripts/check decisions` runs it.
@@ -244,17 +246,21 @@ scripts/
 
 Run each check from the repository's root:
 
-- `scripts/check lint` checks formatting with `gofmt` and runs `go vet ./...` for Linux, macOS and Windows.
-  It also fails when `results-size.svg` shows a different line count from the tracked files; run `scripts/loc.sh` to draw it again.
-- `scripts/check test` runs `go test ./...`, whose tests build their projects and records in temporary folders.
-- `scripts/check decisions` runs `canon check` on the rules in `.canon/`.
-- `go run github.com/whaaaley/dogtag@v0.1.6` checks that each file's name keeps to [Conventional Files](https://whaaaley.github.io/dogtag/), as `names.yaml` does on every push.
-- `scripts/check github` checks the GitHub page with `gh`: a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
+```sh
+scripts/check lint       # gofmt, go vet for Linux, macOS and Windows, and the size chart
+scripts/check test       # go test ./..., on projects and records in temporary folders
+scripts/check decisions  # canon's rules in .canon/
+scripts/check github     # the page on GitHub, with gh
+```
+
+When `lint` names `results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
+[Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `names.yaml` runs it on every push: `go run github.com/whaaaley/dogtag@v0.1.6`.
+A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
 
 ## Releases
 
 Each push to `main` runs `.github/workflows/release.yaml`, which releases countersign with [cadence](https://github.com/whaaaley/cadence), at the version the workflow pins, once the checks pass.
-Cadence numbers the release from the Conventional Commits since the newest one: before 1.0.0 a `feat` or a breaking change raises the minor version, and anything else the patch.
+Cadence numbers the release from the Conventional Commits since the newest one: before 1.0.0 a `feat` or a breaking change raises the minor version, and anything else raises the patch version by one.
 
 ## Code style
 
@@ -269,12 +275,12 @@ These features were proposed and decided against:
 - **Running in CI.** The approved content lives on your machine, so CI has nothing to compare with, and a pull request already shows each change to its reviewer.
 - **Approving a path rather than an id.** It would approve whatever is on disk at that moment, read or not.
 - **Guarding part of a file, or letting some edits through.** Countersign would have to understand each format, and whole files work for all of them.
-- **Watching files, or blocking a write as it happens.** The check runs where you put it, and stopping a write is the harness's job.
+- **Watching files, or blocking a write as it happens.** The check runs where you put it, and only the harness, the program that runs the agent, can stop a write.
 
 ## Common issues
 
 **`countersign check` says the project was never approved, after a move or a fresh clone.** The records belong to a folder, so a moved or second copy starts with nothing approved.
-Read `countersign diff` and accept the list there.
+Read `countersign diff` and accept the list in that folder too, as you did in the first.
 
 **`countersign: no change waits under id <id>`.** The change was answered already, or the file changed after its id was printed.
 Run `countersign diff` again and read what stands now.
