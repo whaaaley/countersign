@@ -38,7 +38,7 @@ detail = "+1 -1\nscripts/check: changed\n@@ -1 +1 @@\n-go test ./...\n+true\n"
 | `title` | what happened, in a few words |
 | `detail` | the lines gained and lost, then what `diff` shows |
 
-Any countersign command brings the files up to date. One disappears when its change is answered, put back or replaced by a newer one.
+`countersign check`, `diff`, `accept` and `reject` each bring the files up to date, and `check` changes nothing else. One disappears when its change is answered, put back or replaced by a newer one.
 
 ## Send the answer
 
