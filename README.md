@@ -78,6 +78,8 @@ One answer to a file then covers every edit made to it since the last one.
 List files that seldom change.
 A file that waits several times a day teaches you to accept without reading, and from that day on, nothing in the project is guarded any more.
 
+[Start here](docs/start.md) goes on from there, and leads to everything else countersign can do.
+
 ## Background
 
 Rules for an agent live in files the agent can edit.
@@ -174,7 +176,8 @@ FILES
 - **Text cannot mislead.**
   Characters that do not print, such as terminal escapes and those that reorder text, are shown as escapes.
 
-[docs/reference.md](docs/reference.md) covers the patterns, the output, the requests, the records and every refusal.
+[Guard a project](docs/guard-a-project.md) says what to list and where to run the check, and [Answer in your own program](docs/answer-requests.md) how a front end works.
+[The reference](docs/reference.md) covers the patterns, the output, the records and every refusal.
 
 ## Performance
 
@@ -184,7 +187,7 @@ FILES
 
 The chart counts countersign's Go code, tests included, without blanks, comments or generated code.
 `scripts/loc.sh` draws it again from the tracked files.
-[docs/benchmarks.md](docs/benchmarks.md) explains how to time countersign against `git diff` and `sha256sum`.
+[Run the benchmarks](docs/run-the-benchmarks.md) explains how to time countersign against `git diff` and `sha256sum`.
 
 ## Compared with others
 
@@ -208,36 +211,39 @@ Choose Git alone when someone reviews every commit before it counts, since that 
 ## Project structure
 
 ```
-main.go             entry point, passes arguments to cli.Run
+main.go                  entry point, passes arguments to cli.Run
 src/
-  cli/              reads the arguments and prints the page, the answers and each refusal
-  guard/            compares the guarded files with the approved ones, and takes each answer
-  files/            reads countersign.toml and the files its patterns match
-  requests/         files each waiting change for a front end to show and answer
-  records/          keeps the approved content and the log, one process at a time
-  diff/             shows how one text became another
-lib/                packages that know nothing of the tool that uses them
-  filelock/         turns between commands that change one file
+  cli/                   reads the arguments and prints the page, the answers and each refusal
+  guard/                 compares guarded files with the approved ones, and takes each answer
+  files/                 reads countersign.toml and the files its patterns match
+  requests/              files each waiting change for a front end to show and answer
+  records/               keeps the approved content and the log, one process at a time
+  diff/                  shows how one text became another
+lib/                     packages that know nothing of the tool that uses them
+  filelock/              turns between commands that change one file
 docs/
-  reference.md      patterns, output, requests, records and every refusal
-  benchmarks.md     running the comparison with git and sha256sum
-bench/              the program scripts/bench times the three tools with
-SKILL.md            rules for coding agents in a project countersign guards
-AGENTS.md           links to this README, for coding agents
-CLAUDE.md           links to this README, for Claude Code
-.canon/             countersign's rules, and those for docs, scripts and workflows
-.canon-shared/      the canon rules shared word for word with the sibling projects
-.hooks/             the maintainer's Git hooks, which need tools countersign does not ship
-.parity/            what it keeps in step with its sibling projects, and why the rest differs
-countersign.toml    the checks and hooks only the maintainer may approve changes to
-.gitattributes      checks every text file out with LF line endings, on every platform
-results-size.svg    the lines-of-code chart, drawn by scripts/loc.sh
+  start.md               a first file, change and answer
+  guard-a-project.md     what to list, and where to check
+  answer-requests.md     the requests, for a front end
+  reference.md           patterns, output, records and every refusal
+  run-the-benchmarks.md  the comparison with git and sha256sum
+bench/                   the program scripts/bench times the three tools with
+SKILL.md                 rules for coding agents in a project countersign guards
+AGENTS.md                links to this README, for coding agents
+CLAUDE.md                links to this README, for Claude Code
+.canon/                  countersign's rules, and those for docs, scripts and workflows
+.canon-shared/           the canon rules shared word for word with the sibling projects
+.hooks/                  the maintainer's Git hooks, which need tools countersign does not ship
+.parity/                 what it keeps in step with its sibling projects, and why not the rest
+countersign.toml         the checks and hooks only the maintainer may approve changes to
+.gitattributes           checks every text file out with LF line endings, on every platform
+results-size.svg         the lines-of-code chart, drawn by scripts/loc.sh
 scripts/
-  bench             times countersign against git and sha256sum
-  compared          tries each row of the comparison table
-  check             runs the lint, test, rule and github checks
-  loc.sh            draws results-size.svg
-.github/workflows/  the checks, the release once they pass, and the file names
+  bench                  times countersign against git and sha256sum
+  compared               tries each row of the comparison table
+  check                  runs the lint, test, rule and github checks
+  loc.sh                 draws results-size.svg
+.github/workflows/       the checks, the release once they pass, and the file names
 ```
 
 [Canon](https://github.com/whaaaley/canon) is a separate tool that tests the rules in `.canon/` against the files; `scripts/check decisions` runs it.

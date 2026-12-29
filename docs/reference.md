@@ -1,6 +1,29 @@
-# Countersign reference
+# Reference
 
-[Back to the README](../README.md)
+[Start here](start.md)
+
+Look things up here. To learn how to do something, see the pages listed in [Start here](start.md#what-next).
+
+- [Commands](#commands)
+- [countersign.toml](#countersigntoml)
+- [What counts as a change](#what-counts-as-a-change)
+- [What check and diff print](#what-check-and-diff-print)
+- [config.toml](#configtoml)
+- [Where approvals are kept](#where-approvals-are-kept)
+- [Exit codes and refusals](#exit-codes-and-refusals)
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `countersign check` | prints each waiting change, and exits 1 if there is one |
+| `countersign diff [<path>]` | shows the changed lines, of all files or of one |
+| `countersign accept --id <id>` | approves a change; `--id` may be repeated |
+| `countersign reject --id <id> <reason>` | keeps the change waiting, with your reason |
+| `countersign --version` | prints the version |
+| `countersign help` | prints the help page |
+
+An id stands for exact content. If the file changes after you read it, its id is refused. When one id of an `accept` is refused, none is approved.
 
 ## countersign.toml
 
@@ -9,87 +32,85 @@ version = 1
 files = ["scripts/check", ".github/workflows/**"]
 ```
 
-Both keys are required, and any other is refused.
-Each entry in `files` is a path from the project's root, written with `/`:
+Both keys are needed, and no other is allowed. Paths start at the project's root and use `/`.
 
-- `*` matches any characters within one name, and `?` one of them.
-- `**` as a whole segment matches any number of folders, and at the end every file below.
-- Every other character matches itself.
+| In a path | Matches |
+| --- | --- |
+| `*` | any characters within one name |
+| `?` | one character within one name |
+| `**` | any number of folders; at the end, every file below |
 
-An entry that is empty, starts with `/` or `!`, ends with `/`, or holds a `.` or `..` segment is refused.
-A folder named `.git` is searched only when the entry names it, as `.git/hooks/*` does.
-Of a file's permissions only one is compared, whether its owner may execute it, since Git skips a hook that is not executable.
-Windows has no such permission, so nothing is compared there.
-A file approved before countersign compared it waits once if it is executable.
-Do not list a file that holds secrets, since its content is copied into the records and shown by `diff`.
+- A path can't be empty, start with `/` or `!`, end with `/`, or have `.` or `..` as a part.
+- A folder named `.git` is searched only when the path names it, such as `.git/hooks/*`.
 
-## Output
+## What counts as a change
 
-`check` prints one line for each waiting change, sorted by path:
+- A guarded file changed or was deleted.
+- A new file matches a path in the list.
+- A file became executable, or stopped being so.
+- A file was replaced by a symlink, or a symlink points to another place.
+
+Git skips a hook that isn't executable, so that counts. Windows has no such permission. What a symlink leads to is never read.
+
+A file put back as it was is no change.
+
+If an executable file was approved by a version that didn't look at this permission, it waits once.
+
+## What check and diff print
 
 ```
-<path> <id> +<lines gained> -<lines lost>
+scripts/check 5f7953be09cbbf99 +1 -1
+  rejected: keep the tests
+hint: 1 change waits
 ```
 
-A path with a space or a character that does not print is quoted.
-When the user rejected that very change, the line after it is `  rejected: <reason>`.
-A `hint:` line names each pattern that matches no file, and another says how many changes wait.
+The first line holds the path, the id, and the lines gained and lost. The reason of a reject stands below it. Another `hint:` line names each path in the list that matches no file.
 
-`diff` prints the same line, then for each file of the change `<path>: ` and what became of it, and the changed lines with three around them.
-Past 1,000 changed lines in one file, the part that differs is shown as wholly replaced.
+- In a project never approved, one change named `countersign.toml` holds every file.
+- `diff` adds what became of each file, and the changed lines with three around them. Past 1,000 changed lines, the whole part that differs is shown as replaced.
+- A path with a space or a hidden character is quoted. Hidden characters in a file are shown as escapes, so text can't mislead you.
 
-In a project never approved, one change named `countersign.toml` holds the list and every file on it.
+## config.toml
 
-## Requests
-
-Set a folder in `$XDG_CONFIG_HOME/countersign/config.toml`, or `~/.config/countersign/config.toml` when that variable is unset or not absolute:
+`~/.config/countersign/config.toml` is optional, and so is `requests` in it:
 
 ```toml
 version = 1
 requests = "~/requests"
 ```
 
-`requests` starts with `/` or `~/`, and is optional, as the file is.
-Each command then makes `<requests>/<project>/countersign/` hold one file, `<id>.toml`, for each change that waits on an answer, where `<project>` is the project's path without its first `/`.
-A change that was accepted, rejected, put back or replaced by a newer one has none, and neither has a folder that `config.toml` named before.
+[Answer in your own program](answer-requests.md) shows what it does. If you name another folder later, the requests in the old one are cleared.
 
-| key | holds |
-|---|---|
-| `tool` | `countersign` |
-| `project` | the project's path, with every symlink resolved |
-| `kind` | `changed`, or `unapproved` for a project never approved |
-| `title` | the file, and that it changed |
-| `detail` | the lines gained and lost, then what `diff` shows |
+If `XDG_CONFIG_HOME` holds a full path, the file is in `countersign/` there.
 
-A front end answers in the project's folder, with `countersign accept --id <id>` or `countersign reject --id <id> <reason>`.
-When a request cannot be filed, or `config.toml` cannot be read, countersign says so in a `warning:` line on stderr, and its exit code stays what it would have been.
+## Where approvals are kept
 
-## Records
+In `~/.local/state/countersign/`, under the project's real path. Only you can read them. If `XDG_STATE_HOME` holds a full path, they are in `countersign/` there.
 
-They sit in `$XDG_STATE_HOME/countersign/<project>/`, or below `~/.local/state` when `XDG_STATE_HOME` is unset or not absolute, where `<project>` is the project's path with every symlink resolved.
-A folder in that path named `records.json`, `log`, `lock` or `requests`, in any case of letters and even if it ends in `~` already, gains a `~`, so a project inside another never meets the other's records.
-A project below such a folder that was approved before countersign v0.1.14 is asked for its approval once more.
-Only the user can read them:
+| File | Holds |
+| --- | --- |
+| `records.json` | the approved content, and the reason of each reject |
+| `log` | one line for each file in each answer, with the time |
+| `requests` | the folder that requests were last written to |
+| `lock` | held while a command runs, so two at once lose no answer |
 
-- `records.json`: the approved content of each file, and the reason for each reject;
-- `log`: one line for each file an answer covers, `<time> accepted <path> <id>` or `<time> rejected <path> <id> <reason>`;
-- `requests`: the folder requests were last filed in;
-- `lock`: held while a command runs, so two at once never lose an answer.
-
-An answer replaces the records in one step, and the log gains its lines right after.
-When a crash or a failed write comes between the two, the answer stands, and the next command finishes the log or refuses while it cannot.
-On systems where Go offers no file lock, such as Solaris, countersign refuses to run.
+- After a crash during an answer, the next command finishes the log.
+- A folder in the path named like one of these files gets a `~` at its end here, so projects inside each other don't mix.
 
 ## Exit codes and refusals
 
-Countersign exits 0 when it did what was asked, and `check` exits 1 when a change waits.
-It exits 2, changing nothing and saying why on stderr, when:
+| Exit code | Means |
+| --- | --- |
+| 0 | done; for `check`, every file is as approved |
+| 1 | `check` found a change that waits |
+| 2 | countersign refused, changed nothing, and says why |
 
-- the arguments are wrong, or a reject has no reason;
-- the current folder has no `countersign.toml`, or a symlink or folder of that name;
-- `countersign.toml` is not valid TOML, has a `version` other than 1, no `files`, an unknown key or an entry refused above;
-- an id given to `accept` or `reject` names no waiting change, in which case no other id of the command is approved either;
-- `diff` is given a path the list does not guard;
-- a guarded path is neither a file nor a symlink, such as a named pipe, or cannot be read;
-- the path of a guarded file is not valid UTF-8, which the records cannot hold;
-- the records cannot be read or written.
+It refuses when:
+
+- the arguments are wrong, or a reject has no reason
+- the current folder has no `countersign.toml`, or it is a symlink or a folder
+- `countersign.toml` isn't valid
+- an id names no waiting change: it was answered, or the file changed since, so run `countersign diff` again
+- `diff` gets a path the list doesn't guard
+- a guarded path can't be read, is neither a file nor a symlink, or isn't valid UTF-8
+- the approvals can't be read or written, or the system can't lock files, such as Solaris
