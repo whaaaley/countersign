@@ -92,17 +92,17 @@ verdict = "project"
 behavior = "scripts/check runs countersign's own lint, test and rule checks"
 [files."scripts/compared"]
 
-[[files."scripts/compared".079b98caac73]]
-why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
-verdict = "project"
-behavior = "which tools and rows scripts/compared tries"
-
 [[files."scripts/compared".262523c2e599]]
 why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
 verdict = "project"
 behavior = "which tools and rows scripts/compared tries"
 
 [[files."scripts/compared".3cf97e152d0b]]
+why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
+verdict = "project"
+behavior = "which tools and rows scripts/compared tries"
+
+[[files."scripts/compared".7cdb3848aa7c]]
 why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
 verdict = "project"
 behavior = "which tools and rows scripts/compared tries"

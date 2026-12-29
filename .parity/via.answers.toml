@@ -142,10 +142,10 @@ why = "Each project tries the rows of its own table on the tools closest to it."
 verdict = "project"
 behavior = "countersign's table is about approvals, against git and sha256sum"
 
-[[files."scripts/compared".e7af82972d88]]
-why = "Each project tries the rows of its own table on the tools closest to it."
+[[files."scripts/compared".e15bbc1f5fb8]]
+why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
 verdict = "project"
-behavior = "countersign's table is about approvals, against git and sha256sum"
+behavior = "which tools and rows scripts/compared tries"
 
 [[files."scripts/compared".eae47be34df2]]
 why = "Each project tries the rows of its own table on the tools closest to it."

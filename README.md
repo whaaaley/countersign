@@ -186,7 +186,7 @@ The chart counts countersign's Go code, tests included, without blanks, comments
 `scripts/loc.sh` draws it again from the tracked files.
 [docs/benchmarks.md](docs/benchmarks.md) explains how to time countersign against `git diff` and `sha256sum`.
 
-## Compared with other tools
+## Compared with others
 
 `git diff` and `sha256sum --check` can also tell that a file changed.
 The table compares them on the same file, and `scripts/compared` tries its rows on all three tools:
