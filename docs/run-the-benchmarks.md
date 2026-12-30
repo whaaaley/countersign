@@ -8,7 +8,7 @@
 BENCH_RUNS=200 scripts/bench
 ```
 
-This times the newest release and writes the numbers to `results.json`, and the charts to `results-time.svg` and `results-memory.svg`.
+This times the newest release and writes the numbers to `results.json`, and the charts to `assets/results-time.svg` and `assets/results-memory.svg`.
 
 It needs [hyperfine](https://github.com/sharkdp/hyperfine) and GNU time, which macOS names `gtime`.
 

@@ -153,7 +153,7 @@ why = "Each project's docs describe its own commands, formats and benchmarks und
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
-[[files."docs/run-the-benchmarks.md".9dd6b486d3e6]]
+[[files."docs/run-the-benchmarks.md".9a84532eef7c]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
@@ -334,7 +334,22 @@ verdict = "project"
 behavior = "which tools and rows scripts/compared tries"
 [files."scripts/loc.sh"]
 
+[[files."scripts/loc.sh".1fb852c07a79]]
+why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
+verdict = "project"
+behavior = "where scripts/loc.sh writes and checks the size chart"
+
+[[files."scripts/loc.sh".26826919623d]]
+why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
+verdict = "project"
+behavior = "where scripts/loc.sh writes and checks the size chart"
+
 [[files."scripts/loc.sh".86390b9d2877]]
 why = "Line 3 names each repo's own code and the tools it is compared with."
 verdict = "project"
 behavior = "countersign's chart counts countersign's Go code alone"
+
+[[files."scripts/loc.sh".be36bf30a843]]
+why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
+verdict = "project"
+behavior = "where scripts/loc.sh writes and checks the size chart"

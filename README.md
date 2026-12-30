@@ -183,7 +183,7 @@ FILES
 
 ### Size
 
-<img src="results-size.svg" width="100%" alt="Lines of code of countersign">
+<img src="assets/results-size.svg" width="100%" alt="Lines of code of countersign">
 
 The chart counts countersign's Go code, program and tests apart, without blanks, comments or generated code.
 `scripts/loc.sh` draws it again from the tracked files.
@@ -237,7 +237,8 @@ CLAUDE.md                links to this README, for Claude Code
 .parity/                 what it keeps in step with its sibling projects, and why not the rest
 countersign.toml         the checks and hooks only the maintainer may approve changes to
 .gitattributes           checks every text file out with LF line endings, on every platform
-results-size.svg         the lines-of-code chart, drawn by scripts/loc.sh
+assets/
+  results-size.svg       the lines-of-code chart, drawn by scripts/loc.sh
 scripts/
   bench                  times countersign against git and sha256sum
   compared               tries each row of the comparison table
@@ -259,7 +260,7 @@ scripts/check decisions  # canon's rules in .canon/
 scripts/check github     # the page on GitHub, with gh
 ```
 
-When `lint` names `results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
+When `lint` names `assets/results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
 [Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `names.yaml` runs it on every push: `go run github.com/whaaaley/dogtag@v0.1.6`.
 A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
 
