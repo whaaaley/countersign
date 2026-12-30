@@ -286,11 +286,35 @@ These features were proposed and decided against:
 
 ## Common issues
 
-**`countersign check` says the project was never approved, after a move or a fresh clone.** The records belong to a folder, so a moved or second copy starts with nothing approved.
-Read `countersign diff` and accept the list in that folder too, as you did in the first.
+### A new clone has no approvals
 
-**`countersign: no change waits under id <id>`.** The change was answered already, or the file changed after its id was printed.
-Run `countersign diff` again and read what stands now.
+```
+hint: this project was never approved, so its whole list waits under one id
+next: put the file back, or ask the user to read countersign diff and accept or reject each id
+```
+
+**Why:** An approval belongs to one folder, so a second clone or a moved project starts without any.
+
+**Fix:** Read what waits in that folder, then accept the id it prints:
+
+```sh
+countersign diff
+countersign accept --id <id>
+```
+
+### The id is no longer known
+
+```
+countersign: no change waits under id 8f421f50c5057bd7
+```
+
+**Why:** The change was answered already, or the file changed again after that id was printed.
+
+**Fix:** Read what waits now, under its new id:
+
+```sh
+countersign diff
+```
 
 ## License
 
