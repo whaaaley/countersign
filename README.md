@@ -305,7 +305,8 @@ countersign accept --id <id>
 ### The id is no longer known
 
 ```
-countersign: no change waits under id 8f421f50c5057bd7
+countersign: no change waits under id 8f421f50c5057bd7: it was answered, or the file changed since
+next: run countersign check to see what waits
 ```
 
 **Why:** The change was answered already, or the file changed again after that id was printed.
