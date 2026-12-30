@@ -261,7 +261,7 @@ scripts/check github     # the page on GitHub, with gh
 ```
 
 When `lint` names `assets/results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
-[Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `names.yaml` runs it on every push: `go run github.com/whaaaley/dogtag@v0.1.6`.
+[Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `names.yaml` runs it on every push: `go run github.com/whaaaley/dogtag@v0.5.0`.
 A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
 
 ## Releases

@@ -26,4 +26,4 @@ jobs:
           go-version-file: go.mod
 
       - name: Check the names
-        run: go run github.com/whaaaley/dogtag@v0.1.6
+        run: go run github.com/whaaaley/dogtag@v0.5.0
