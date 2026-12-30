@@ -185,7 +185,7 @@ FILES
 
 <img src="results-size.svg" width="100%" alt="Lines of code of countersign">
 
-The chart counts countersign's Go code, tests included, without blanks, comments or generated code.
+The chart counts countersign's Go code, program and tests apart, without blanks, comments or generated code.
 `scripts/loc.sh` draws it again from the tracked files.
 [Run the benchmarks](docs/run-the-benchmarks.md) explains how to time countersign against `git diff` and `sha256sum`.
 
