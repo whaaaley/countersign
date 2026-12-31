@@ -1,10 +1,4 @@
 [files]
-[files.".canon-shared/assets.toml"]
-
-[[files.".canon-shared/assets.toml".file]]
-why = "The locked scripts/check of canon still draws its three charts into the root; they move to assets/ on the day the user approves its change."
-verdict = "project"
-behavior = "where canon keeps its charts"
 [files.".github/workflows/check.yaml"]
 
 [[files.".github/workflows/check.yaml".0729695b5ce0]]
@@ -17,22 +11,17 @@ why = "Each project's CI runs its own checks and builds; via, canon, treescan an
 verdict = "project"
 behavior = "which checks each project's CI runs"
 
-[[files.".github/workflows/check.yaml".1a73787692e9]]
-why = "Each project's CI runs its own checks and builds; via, canon, treescan and countersign test on Linux, macOS and Windows in a job of their own."
-verdict = "project"
-behavior = "which checks each project's CI runs"
-
 [[files.".github/workflows/check.yaml".1cd77a446d07]]
 why = "Each project's CI runs its own checks and builds; via, canon, treescan and countersign test on Linux, macOS and Windows in a job of their own."
 verdict = "project"
 behavior = "which checks each project's CI runs"
 
-[[files.".github/workflows/check.yaml".3a920d130c23]]
+[[files.".github/workflows/check.yaml".5188b6b1df0b]]
 why = "Each project's CI runs its own checks and builds; via, canon, treescan and countersign test on Linux, macOS and Windows in a job of their own."
 verdict = "project"
 behavior = "which checks each project's CI runs"
 
-[[files.".github/workflows/check.yaml".5188b6b1df0b]]
+[[files.".github/workflows/check.yaml".eb0f57920c41]]
 why = "Each project's CI runs its own checks and builds; via, canon, treescan and countersign test on Linux, macOS and Windows in a job of their own."
 verdict = "project"
 behavior = "which checks each project's CI runs"
@@ -113,7 +102,7 @@ why = "Each project's docs describe its own commands, formats and benchmarks und
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
-[[files."docs/run-the-benchmarks.md".3d5279f3042b]]
+[[files."docs/run-the-benchmarks.md".5fb5ac8caa18]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
@@ -138,12 +127,12 @@ why = "Each project's docs describe its own commands, formats and benchmarks und
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
-[[files."docs/run-the-benchmarks.md".c22ac4416b4b]]
+[[files."docs/run-the-benchmarks.md".c2be0329e7cb]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
-[[files."docs/run-the-benchmarks.md".c2be0329e7cb]]
+[[files."docs/run-the-benchmarks.md".f5e291b43575]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
@@ -222,7 +211,12 @@ verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/check"]
 
-[[files."scripts/check".0df23a85058e]]
+[[files."scripts/check".07385445b31d]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs countersign's own lint, test and rule checks"
+
+[[files."scripts/check".385c69628ec4]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs countersign's own lint, test and rule checks"
@@ -232,27 +226,22 @@ why = "Each project's checks differ by what it builds and tests; the github func
 verdict = "project"
 behavior = "scripts/check runs countersign's own lint, test and rule checks"
 
-[[files."scripts/check".4b97ac909d9a]]
-why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
-verdict = "project"
-behavior = "scripts/check runs countersign's own lint, test and rule checks"
-
-[[files."scripts/check".5be0e21c7f70]]
-why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
-verdict = "project"
-behavior = "scripts/check runs countersign's own lint, test and rule checks"
-
 [[files."scripts/check".96d32c03afc6]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs countersign's own lint, test and rule checks"
 
-[[files."scripts/check".b7b13cef3a3f]]
+[[files."scripts/check".b336341b8c84]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs countersign's own lint, test and rule checks"
 
 [[files."scripts/check".bebbadf0b699]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs countersign's own lint, test and rule checks"
+
+[[files."scripts/check".e9be6827ed88]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs countersign's own lint, test and rule checks"
@@ -309,22 +298,7 @@ verdict = "project"
 behavior = "which tools and rows scripts/compared tries"
 [files."scripts/loc.sh"]
 
-[[files."scripts/loc.sh".1fb852c07a79]]
-why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
-verdict = "project"
-behavior = "where scripts/loc.sh writes and checks the size chart"
-
-[[files."scripts/loc.sh".3f0fdfd045cf]]
-why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
-verdict = "project"
-behavior = "which folder holds the charts"
-
 [[files."scripts/loc.sh".86390b9d2877]]
 why = "Line 3 names each repo's own code and the tools it is compared with."
 verdict = "project"
 behavior = "countersign's chart counts countersign's Go code alone"
-
-[[files."scripts/loc.sh".9fbf9b42c9e1]]
-why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
-verdict = "project"
-behavior = "which folder holds the charts"

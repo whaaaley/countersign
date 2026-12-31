@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://github.com/whaaaley/countersign/actions/workflows/release.yaml"><img src="https://github.com/whaaaley/countersign/actions/workflows/release.yaml/badge.svg" alt="Release"></a>
   <a href="https://pkg.go.dev/github.com/whaaaley/countersign"><img src="https://pkg.go.dev/badge/github.com/whaaaley/countersign.svg" alt="Go Reference"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-blue" alt="License: MIT"></a>
 </p>
 
 **Know when an agent changes a file that only you should change.**
@@ -274,14 +274,15 @@ scripts/
 Run each check from the repository's root:
 
 ```sh
-scripts/check lint       # gofmt, go vet for Linux, macOS and Windows, and the size chart
+scripts/check lint       # gofmt, go vet on each system, exhaustive, dogtag, and the size chart
 scripts/check test       # go test ./..., on projects and records in temporary folders
+scripts/check cov        # go test -cover ./..., each package's share
 scripts/check decisions  # canon's rules in .canon/
 scripts/check github     # the page on GitHub, with gh
 ```
 
 When `lint` names `assets/results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
-[Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `names.yaml` runs it on every push: `go run github.com/whaaaley/dogtag@v0.5.0`.
+[Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `scripts/check lint` runs it: `go run github.com/whaaaley/dogtag@v0.5.0`.
 A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
 
 ## Releases
