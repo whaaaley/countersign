@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "file": "assets/results-time.svg",
+      "title": "Time to check 1,000 unchanged files, median",
+      "unit": "ms",
+      "date": "2026-12-30",
+      "computer": "Core i7-8700K, linux amd64",
+      "rows": [
+        {"name": "countersign", "version": "v0.1.29", "value": 29.288, "low": 27.199, "high": 37.673, "ours": true},
+        {"name": "git", "version": "2.47.3", "value": 5.119, "low": 4.819, "high": 7.087},
+        {"name": "sha256sum", "version": "9.7", "value": 8.585, "low": 8.139, "high": 11.436}
+      ]
+    },
+
+    {
+      "file": "assets/results-memory.svg",
+      "title": "Peak memory checking 1,000 files, median",
+      "unit": "MiB",
+      "date": "2026-12-30",
+      "computer": "Core i7-8700K, linux amd64",
+      "rows": [
+        {"name": "countersign", "version": "v0.1.29", "value": 9.262, "low": 8.762, "high": 9.762, "ours": true},
+        {"name": "git", "version": "2.47.3", "value": 4.613, "low": 4.457, "high": 4.84},
+        {"name": "sha256sum", "version": "9.7", "value": 3.703, "low": 3.574, "high": 3.766}
+      ]
+    },
+
+    {
+      "file": "assets/results-size.svg",
+      "title": "Lines of code",
+      "unit": "lines",
+      "date": "2026-12-31",
+      "rows": [
+        {"name": "countersign", "value": 1553, "ours": true, "count": {"files": ["*.go"]}}
+      ]
+    }
+  ]
+}

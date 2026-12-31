@@ -8,11 +8,11 @@
 BENCH_RUNS=200 scripts/bench
 ```
 
-This times the newest release and writes the numbers to `results.json`, and the charts to `assets/results-time.svg` and `assets/results-memory.svg`.
+This times the newest release and writes the numbers to `charts.json`, and has [stave](https://github.com/whaaaley/stave) draw `assets/results-time.svg` and `assets/results-memory.svg` from them.
 
 It needs [hyperfine](https://github.com/sharkdp/hyperfine) and GNU time, which macOS names `gtime`.
 
-It won't start while the computer is busy, with a load above 1.5. Set `BENCH_ANY_LOAD=1` to run it anyway; `results.json` records the load.
+It won't start while the computer is busy, with a load above 1.5. Set `BENCH_ANY_LOAD=1` to run it anyway.
 
 ## What it measures
 

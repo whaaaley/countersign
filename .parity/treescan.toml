@@ -1,4 +1,4 @@
 reference = "../treescan"
-include = [".canon/docs.toml", ".canon-shared/**", ".hooks/**", "countersign.toml", "docs/**", "scripts/loc.sh", ".github/actions/**", ".github/workflows/release.yaml", ".github/workflows/check.yaml", "AGENTS.md", "CLAUDE.md", "LICENSE"]
+include = [".canon/docs.toml", ".canon-shared/**", ".hooks/**", "countersign.toml", "docs/**", ".github/actions/**", ".github/workflows/release.yaml", ".github/workflows/check.yaml", "AGENTS.md", "CLAUDE.md", "LICENSE"]
 # Each tool's reference tells of its own commands, and shares too little with the others' to be one page.
 exclude = ["docs/reference.md"]

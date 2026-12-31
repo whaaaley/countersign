@@ -37,22 +37,22 @@ verdict = "project"
 behavior = "which pages a project's docs have"
 [files."docs/run-the-benchmarks.md"]
 
+[[files."docs/run-the-benchmarks.md".382e2b1b9410]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
 [[files."docs/run-the-benchmarks.md".489b479f899e]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
+[[files."docs/run-the-benchmarks.md".5666196d7e7b]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
 [[files."docs/run-the-benchmarks.md".58944c6e7233]]
-why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
-verdict = "project"
-behavior = "what each project's long-form docs say"
-
-[[files."docs/run-the-benchmarks.md".70b0c06f4530]]
-why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
-verdict = "project"
-behavior = "what each project's long-form docs say"
-
-[[files."docs/run-the-benchmarks.md".7737a33b92d4]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
@@ -134,12 +134,17 @@ why = "Each project times itself against the tools closest to it, on a task of i
 verdict = "project"
 behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
 
-[[files."scripts/bench".97b5296ec287]]
+[[files."scripts/bench".86230875fd1d]]
 why = "Each project times itself against the tools closest to it, on a task of its own."
 verdict = "project"
 behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
 
 [[files."scripts/bench".9adacaf445af]]
+why = "Each project times itself against the tools closest to it, on a task of its own."
+verdict = "project"
+behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
+
+[[files."scripts/bench".ef64ee8b1278]]
 why = "Each project times itself against the tools closest to it, on a task of its own."
 verdict = "project"
 behavior = "countersign's benchmark checks 1,000 files against git and sha256sum"
@@ -195,9 +200,3 @@ behavior = "which tools and rows scripts/compared tries"
 why = "Each project tries the rows of its own table on the tools closest to it."
 verdict = "project"
 behavior = "countersign's table is about approvals, against git and sha256sum"
-[files."scripts/loc.sh"]
-
-[[files."scripts/loc.sh".efa816e8b75d]]
-why = "Line 3 names each project's own code and the tools it is compared with."
-verdict = "project"
-behavior = "which code each project's size chart counts"

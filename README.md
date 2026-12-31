@@ -205,7 +205,7 @@ On Linux, it is read with 2 MiB huge pages turned off, since one more or less wo
 <img src="assets/results-size.svg" width="100%" alt="Lines of code of countersign">
 
 The chart counts countersign's Go code, without tests, blanks, comments or generated code.
-`scripts/loc.sh` draws it again from the tracked files.
+[Stave](https://github.com/whaaaley/stave) draws the charts from `charts.json`, and `stave count` counts the lines again.
 
 ## Compared with others
 
@@ -258,12 +258,11 @@ countersign.toml         the checks and hooks only the maintainer may approve ch
 assets/
   results-time.svg       the chart of the time, drawn by scripts/bench
   results-memory.svg     the chart of the memory, drawn by scripts/bench
-  results-size.svg       the lines-of-code chart, drawn by scripts/loc.sh
+  results-size.svg       the lines-of-code chart
 scripts/
   bench                  times countersign against git and sha256sum
   compared               tries each row of the comparison table
   check                  runs the lint, test, rule and github checks
-  loc.sh                 draws results-size.svg
 .github/workflows/       the checks, the release once they pass, and the file names
 ```
 
@@ -274,14 +273,14 @@ scripts/
 Run each check from the repository's root:
 
 ```sh
-scripts/check lint       # gofmt, go vet on each system, exhaustive, dogtag, and the size chart
+scripts/check lint       # gofmt, go vet on each system, exhaustive, dogtag, and the charts
 scripts/check test       # go test ./..., on projects and records in temporary folders
 scripts/check cov        # go test -cover ./..., each package's share
 scripts/check decisions  # canon's rules in .canon/
 scripts/check github     # the page on GitHub, with gh
 ```
 
-When `lint` names `assets/results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
+When `lint` names a chart, it no longer shows what `charts.json` says or how many lines the files have: `go run github.com/whaaaley/stave@v0.1.2 count` draws it again.
 [Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `scripts/check lint` runs it: `go run github.com/whaaaley/dogtag@v0.5.0`.
 A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
 

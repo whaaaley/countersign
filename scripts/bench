@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 
 # Times countersign at its newest tag, or at this commit before the first one, against the git and sha256sum found on PATH.
 # Each checks the same 1,000 unchanged files, countersign.toml among them, BENCH_RUNS times each (40 by default).
-# It writes results.json, assets/results-time.svg and assets/results-memory.svg, and needs hyperfine and GNU time, which macOS names gtime.
+# It writes the numbers into charts.json, draws both charts from it, and needs hyperfine and GNU time, which macOS names gtime.
 # It refuses to start while the one-minute load is above 1.5, unless BENCH_ANY_LOAD=1 is set.
 # uptime translates what it prints, and it is read in English.
 export LC_ALL=C
@@ -38,6 +38,6 @@ commands=("$work/countersign check" "git diff --exit-code" "sha256sum --check --
 for command in "${commands[@]}"; do
   env -C "$work/project" $command >"$work/said" 2>&1 || { echo "$command failed: $(cat "$work/said")" >&2; exit 1; }
 done
-"$work/bench" "${BENCH_RUNS:-40}" "$load" "$(command -v gtime || echo /usr/bin/time)" "$work" "$work/project" \
-  "Time to check 1,000 unchanged files, median" "Peak memory checking 1,000 unchanged files, median" \
+"$work/bench" "${BENCH_RUNS:-40}" "$(command -v gtime || echo /usr/bin/time)" "$work" "$work/project" \
+  assets/results-time.svg assets/results-memory.svg \
   countersign "$tag" "${commands[0]}" git "$(git --version | cut -d' ' -f3)" "${commands[1]}" sha256sum "$(sha256sum --version | sed -n '1s/.* //p')" "${commands[2]}"
