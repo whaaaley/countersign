@@ -1,0 +1,51 @@
+{
+  "arch": "amd64",
+  "go": "go1.27.4",
+  "load": "1.66",
+  "platform": "linux",
+  "rows": [
+    {
+      "tool": "countersign",
+      "version": "v0.1.29",
+      "time": {
+        "min": 27.199,
+        "median": 29.288,
+        "max": 37.673
+      },
+      "memory": {
+        "min": 8.762,
+        "median": 9.262,
+        "max": 9.762
+      }
+    },
+    {
+      "tool": "git",
+      "version": "2.47.3",
+      "time": {
+        "min": 4.819,
+        "median": 5.119,
+        "max": 7.087
+      },
+      "memory": {
+        "min": 4.457,
+        "median": 4.613,
+        "max": 4.84
+      }
+    },
+    {
+      "tool": "sha256sum",
+      "version": "9.7",
+      "time": {
+        "min": 8.139,
+        "median": 8.585,
+        "max": 11.436
+      },
+      "memory": {
+        "min": 3.574,
+        "median": 3.703,
+        "max": 3.766
+      }
+    }
+  ],
+  "runs": 200
+}

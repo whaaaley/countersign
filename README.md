@@ -181,13 +181,31 @@ FILES
 
 ## Performance
 
+[Run the benchmarks](docs/run-the-benchmarks.md) explains how to time countersign against `git diff` and `sha256sum`.
+
+### Time
+
+<img src="assets/results-time.svg" width="100%" alt="Time of countersign, git diff and sha256sum to look at 1,000 files">
+
+Each tool looks at 1,000 files that didn't change, 200 times in turn, after three rounds that are not counted.
+The median is 29.3 ms for countersign, 5.1 ms for `git diff` and 8.6 ms for `sha256sum`.
+`git diff` skips a file whose size and times are as before. Countersign and `sha256sum` read every file.
+Time and memory were measured on December 30, 2026, with countersign v0.1.29.
+
+### Memory
+
+<img src="assets/results-memory.svg" width="100%" alt="Peak memory of countersign, git diff and sha256sum looking at 1,000 files">
+
+Memory is the peak of the largest process in one run.
+The median is 9.3 MiB for countersign, 4.6 for `git diff` and 3.7 for `sha256sum`.
+On Linux, it is read with 2 MiB huge pages turned off, since one more or less would move a peak by 2 MiB.
+
 ### Size
 
 <img src="assets/results-size.svg" width="100%" alt="Lines of code of countersign">
 
 The chart counts countersign's Go code, without tests, blanks, comments or generated code.
 `scripts/loc.sh` draws it again from the tracked files.
-[Run the benchmarks](docs/run-the-benchmarks.md) explains how to time countersign against `git diff` and `sha256sum`.
 
 ## Compared with others
 
@@ -238,6 +256,8 @@ CLAUDE.md                links to this README, for Claude Code
 countersign.toml         the checks and hooks only the maintainer may approve changes to
 .gitattributes           checks every text file out with LF line endings, on every platform
 assets/
+  results-time.svg       the chart of the time, drawn by scripts/bench
+  results-memory.svg     the chart of the memory, drawn by scripts/bench
   results-size.svg       the lines-of-code chart, drawn by scripts/loc.sh
 scripts/
   bench                  times countersign against git and sha256sum
