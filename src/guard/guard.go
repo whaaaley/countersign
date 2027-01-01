@@ -68,7 +68,9 @@ func (p *Project) read() error {
 	if p.Patterns, err = files.Parse(list); err != nil {
 		return fmt.Errorf("%s: %w", files.List, err)
 	}
-	p.guarded = p.guards(p.records)
+	if p.guarded, err = p.guards(p.records); err != nil {
+		return err
+	}
 	p.current, err = files.Read(p.Root, p.guarded)
 	if err == nil {
 		// The list compared is the one parsed above, even if it was written to since.
@@ -79,9 +81,16 @@ func (p *Project) read() error {
 
 // guards is what the records' approved list and the list as it stands name together.
 // A file the approved list names is guarded until the user approves a list without it.
-func (p *Project) guards(r *records.Records) []files.Pattern {
-	approved, _ := files.Parse(r.Approved[files.List].Data)
-	return append(approved, p.Patterns...)
+func (p *Project) guards(r *records.Records) ([]files.Pattern, error) {
+	list, ok := r.Approved[files.List]
+	if !ok {
+		return p.Patterns, nil
+	}
+	approved, err := files.Parse(list.Data)
+	if err != nil {
+		return nil, fmt.Errorf("the approved %s: %w", files.List, err)
+	}
+	return append(approved, p.Patterns...), nil
 }
 
 func (p *Project) Close() { p.records.Close() }
@@ -118,7 +127,7 @@ func (p *Project) Waiting() []Change {
 }
 
 func (p *Project) change(path string, parts []Part) Change {
-	content, _ := json.Marshal(parts)
+	content, _ := json.Marshal(parts) // plain strings and bytes always become JSON
 	c := Change{Path: path, ID: fmt.Sprintf("%x", sha256.Sum256(content))[:16], First: p.records.Approved == nil, Parts: parts}
 	c.Rejected = p.records.Rejected[c.ID]
 	for _, part := range parts {
@@ -213,17 +222,24 @@ func (p *Project) Accept(ids []string) ([]Change, error) {
 		delete(next.Rejected, c.ID)
 	}
 	// A file off the approved list and the one that waits is guarded no more.
-	patterns := p.guards(&next)
+	patterns, err := p.guards(&next)
+	if err != nil {
+		return nil, err
+	}
 	maps.DeleteFunc(next.Approved, func(path string, _ files.File) bool { return !files.Matched(path, patterns) })
 	return accepted, p.save(next, log)
 }
 
 // save keeps the records as they were unless the new ones are safely written.
 func (p *Project) save(next records.Records, log []string) error {
+	guarded, err := p.guards(&next)
+	if err != nil {
+		return err
+	}
 	if err := next.Save(now(), log); err != nil {
 		return err
 	}
-	p.records, p.guarded = &next, p.guards(&next)
+	p.records, p.guarded = &next, guarded
 	return nil
 }
 

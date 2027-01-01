@@ -33,7 +33,7 @@
       "unit": "lines",
       "date": "2026-12-31",
       "rows": [
-        {"name": "countersign", "value": 1553, "ours": true, "count": {"files": ["*.go"]}}
+        {"name": "countersign", "value": 1569, "ours": true, "count": {"files": ["*.go"]}}
       ]
     }
   ]

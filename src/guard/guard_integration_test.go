@@ -99,3 +99,31 @@ func TestAnAcceptLastsWhileEitherListNamesTheFile(t *testing.T) {
 		p.Close()
 	}
 }
+
+func TestAnApprovedListThatCannotBeReadStopsTheWork(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(root)
+	if err := os.WriteFile(files.List, []byte("version = 1\nfiles = ['a']\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r, err := records.Open(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Approved = map[string]files.File{files.List: {Data: []byte("files = [")}}
+	err = r.Save(time.Now(), nil)
+	r.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p, err := Open(); err == nil {
+		p.Close()
+		t.Error("the files it named went unguarded without a word")
+	} else if !strings.Contains(err.Error(), "approved countersign.toml") {
+		t.Errorf("got %v", err)
+	}
+}
