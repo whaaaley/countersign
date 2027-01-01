@@ -23,6 +23,7 @@ countersign check
 
 **What it cannot do.** An agent that runs under your account can do whatever you can: edit countersign's records, run `countersign accept`, or take the check out of a script.
 Countersign makes a loosened rule visible, and blocks wherever its check runs.
+
 It stops an agent that edits a rule to get past a check, by mistake or as a shortcut, and not one that sets out to defeat it.
 Nor can it tell whether you read what you accept.
 
@@ -189,6 +190,7 @@ FILES
 
 Each tool looks at 1,000 files that didn't change, 200 times in turn, after three rounds that are not counted.
 The median is 29.3 ms for countersign, 5.1 ms for `git diff` and 8.6 ms for `sha256sum`.
+
 `git diff` skips a file whose size and times are as before. Countersign and `sha256sum` read every file.
 Time and memory were measured on December 30, 2026, with countersign v0.1.29.
 
@@ -281,6 +283,7 @@ scripts/check github     # the page on GitHub, with gh
 ```
 
 When `lint` names a chart, it no longer shows what `charts.json` says or how many lines the files have: `go run github.com/whaaaley/stave@v0.1.2 count` draws it again.
+
 [Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `scripts/check lint` runs it: `go run github.com/whaaaley/dogtag@v0.5.0`.
 A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
 
